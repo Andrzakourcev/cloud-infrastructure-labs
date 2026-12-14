@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="977" viewBox="0 0 1240 977" role="img" aria-labelledby="schematic-title schematic-description">
+  <title id="schematic-title">TechShop. Облачная сеть AWS во Франкфурте</title>
+  <desc id="schematic-description">Проект сети TechShop в AWS. Публичный ALB направляет запросы витрине и API по HTTPS. В каждой зоне три подсети и собственный NAT Gateway. API подключается к приватному RDS PostgreSQL, где есть primary и синхронный standby в разных зонах. API и сборщики подключаются к приватному кластеру Kafka на Amazon MSK. В каждой подсети данных один брокер MSK.</desc>
+  <defs>
+    <marker id="ingress" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 7 3.5 L 0 7 Z" fill="#1d54a4"/>
+    </marker>
+    <marker id="egress" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 7 3.5 L 0 7 Z" fill="#a34e00"/>
+    </marker>
+    <marker id="database" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 7 3.5 L 0 7 Z" fill="#66428f"/>
+    </marker>
+    <marker id="kafka" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 7 3.5 L 0 7 Z" fill="#18664f"/>
+    </marker>
+  </defs>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="0" y="0" width="1240" height="977" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+    <text x="32" y="43" font-size="30" fill="#172337" text-anchor="start" font-weight="700">TechShop · облачная сеть AWS</text>
+    <text x="33" y="71" font-size="18" fill="#40516a" text-anchor="start">Франкфурт (eu-central-1) · проект production · три зоны доступности</text>
+    <rect x="30" y="162" width="1180" height="756" rx="18" fill="#f4f7fb" stroke="#aebcd0" stroke-width="1.5"/>
+    <text x="51" y="195" font-size="20" fill="#172337" text-anchor="start" font-weight="700">VPC 10.72.0.0/16</text>
+    <text x="1188" y="193" font-size="16" fill="#1d54a4" text-anchor="end" font-weight="700">ALB · /api, /api/*, /orders, /orders/* → API</text>
+    <rect x="48" y="266" width="372" height="581" rx="14" fill="#ffffff" stroke="#c8d1dd" stroke-width="1.5"/>
+    <rect x="434" y="266" width="372" height="581" rx="14" fill="#ffffff" stroke="#c8d1dd" stroke-width="1.5"/>
+    <rect x="820" y="266" width="372" height="581" rx="14" fill="#ffffff" stroke="#c8d1dd" stroke-width="1.5"/>
+    <path d="M 562 155 V 217 M 143 217 H 915" fill="none" stroke="#1d54a4" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 325 244 H 1097" fill="none" stroke="#a34e00" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 680 244 V 158" fill="none" stroke="#f4f7fb" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 680 244 V 158" fill="none" stroke="#a34e00" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#egress)"/>
+    <path d="M 143 217 V 311" fill="none" stroke="#f4f7fb" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 143 217 V 311" fill="none" stroke="#1d54a4" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ingress)"/>
+    <path d="M 325 314 V 244" fill="none" stroke="#a34e00" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="234" y="296" font-size="18" fill="#172337" text-anchor="middle" font-weight="700">Зона A · euc1-az1</text>
+    <rect x="58" y="314" width="352" height="121" rx="10" fill="#e8f1ff" stroke="#9ab8e1" stroke-width="1.5"/>
+    <text x="70" y="341" font-size="17" fill="#172337" text-anchor="start" font-weight="700">Публичная · public-a</text>
+    <text x="397" y="341" font-size="15" fill="#40516a" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">10.72.0.0/26</text>
+    <rect x="68" y="358" width="150" height="62" rx="8" fill="#ffffff" stroke="#9ab8e1" stroke-width="1.5"/>
+    <text x="143" y="384" font-size="17" fill="#1d54a4" text-anchor="middle" font-weight="700">Узел ALB</text>
+    <text x="143" y="406" font-size="14" fill="#40516a" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">shop-alb</text>
+    <rect x="250" y="358" width="150" height="62" rx="8" fill="#fff3e1" stroke="#e1bc81" stroke-width="1.5"/>
+    <text x="325" y="384" font-size="17" fill="#a34e00" text-anchor="middle" font-weight="700">NAT-A</text>
+    <text x="325" y="406" font-size="14" fill="#40516a" text-anchor="middle">Elastic IP</text>
+    <path d="M 143 435 V 453 H 234 V 476" fill="none" stroke="#1d54a4" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ingress)"/>
+    <path d="M 143 453 H 121 V 476" fill="none" stroke="#1d54a4" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ingress)"/>
+    <path d="M 325 479 V 437" fill="none" stroke="#a34e00" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#egress)"/>
+    <text x="399" y="461" font-size="13" fill="#a34e00" text-anchor="end" font-weight="700">TCP 443</text>
+    <rect x="58" y="479" width="352" height="128" rx="10" fill="#f7faff" stroke="#9ab8e1" stroke-width="1.5"/>
+    <text x="70" y="507" font-size="17" fill="#172337" text-anchor="start" font-weight="700">Частная · app-a</text>
+    <text x="397" y="507" font-size="15" fill="#40516a" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">10.72.1.0/24</text>
+    <rect x="68" y="527" width="106" height="65" rx="8" fill="#ffffff" stroke="#9ab8e1" stroke-width="1.5"/>
+    <text x="121" y="553" font-size="17" fill="#1d54a4" text-anchor="middle" font-weight="700">Витрина</text>
+    <text x="121" y="575" font-size="14" fill="#40516a" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">shop-web</text>
+    <rect x="181" y="527" width="106" height="65" rx="8" fill="#ffffff" stroke="#9ab8e1" stroke-width="1.5"/>
+    <text x="234" y="553" font-size="17" fill="#1d54a4" text-anchor="middle" font-weight="700">API</text>
+    <text x="234" y="575" font-size="14" fill="#40516a" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">shop-api</text>
+    <rect x="294" y="527" width="106" height="65" rx="8" fill="#ffffff" stroke="#c8d1dd" stroke-width="1.5"/>
+    <text x="347" y="553" font-size="17" fill="#172337" text-anchor="middle" font-weight="700">Сборщик</text>
+    <text x="347" y="575" font-size="14" fill="#40516a" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">shop-worker</text>
+    <path d="M 234 592 V 614 H 145 V 636" fill="none" stroke="#66428f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#database)"/>
+    <path d="M 257 592 V 615 H 347 V 592" fill="none" stroke="#18664f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 316 615 V 636" fill="none" stroke="#18664f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#kafka)"/>
+    <rect x="68" y="640" width="154" height="38" rx="8" fill="#f3edfc" stroke="#c4b0e2" stroke-width="1.5"/>
+    <rect x="239" y="640" width="154" height="38" rx="8" fill="#e9f7f0" stroke="#a0cdbb" stroke-width="1.5"/>
+    <text x="145" y="664" font-size="15" fill="#66428f" text-anchor="middle" font-weight="700">DNS RDS · 5432</text>
+    <text x="316" y="664" font-size="15" fill="#18664f" text-anchor="middle" font-weight="700">MSK · TLS 9098</text>
+    <rect x="58" y="701" width="352" height="129" rx="10" fill="#f7f5fc" stroke="#c4b0e2" stroke-width="1.5"/>
+    <text x="70" y="727" font-size="17" fill="#172337" text-anchor="start" font-weight="700">Данные · data-a</text>
+    <text x="397" y="727" font-size="15" fill="#40516a" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">10.72.2.0/26</text>
+    <rect x="68" y="743" width="154" height="49" rx="8" fill="#f3edfc" stroke="#c4b0e2" stroke-width="1.5"/>
+    <rect x="239" y="743" width="154" height="49" rx="8" fill="#e9f7f0" stroke="#a0cdbb" stroke-width="1.5"/>
+    <text x="145" y="763" font-size="16" fill="#66428f" text-anchor="middle" font-weight="700">Primary RDS</text>
+    <text x="145" y="782" font-size="13" fill="#40516a" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">shop-db</text>
+    <text x="316" y="763" font-size="16" fill="#18664f" text-anchor="middle" font-weight="700">Брокер MSK A</text>
+    <text x="316" y="782" font-size="13" fill="#40516a" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">shop-msk</text>
+    <text x="70" y="814" font-size="14" fill="#40516a" text-anchor="start">0.0.0.0/0 → NAT-A · маршрут подсети</text>
+    <path d="M 529 217 V 311" fill="none" stroke="#f4f7fb" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 529 217 V 311" fill="none" stroke="#1d54a4" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ingress)"/>
+    <path d="M 711 314 V 244" fill="none" stroke="#a34e00" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="620" y="296" font-size="18" fill="#172337" text-anchor="middle" font-weight="700">Зона B · euc1-az2</text>
+    <rect x="444" y="314" width="352" height="121" rx="10" fill="#e8f1ff" stroke="#9ab8e1" stroke-width="1.5"/>
+    <text x="456" y="341" font-size="17" fill="#172337" text-anchor="start" font-weight="700">Публичная · public-b</text>
+    <text x="783" y="341" font-size="15" fill="#40516a" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">10.72.16.0/26</text>
+    <rect x="454" y="358" width="150" height="62" rx="8" fill="#ffffff" stroke="#9ab8e1" stroke-width="1.5"/>
+    <text x="529" y="384" font-size="17" fill="#1d54a4" text-anchor="middle" font-weight="700">Узел ALB</text>
+    <text x="529" y="406" font-size="14" fill="#40516a" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">shop-alb</text>
+    <rect x="636" y="358" width="150" height="62" rx="8" fill="#fff3e1" stroke="#e1bc81" stroke-width="1.5"/>
+    <text x="711" y="384" font-size="17" fill="#a34e00" text-anchor="middle" font-weight="700">NAT-B</text>
+    <text x="711" y="406" font-size="14" fill="#40516a" text-anchor="middle">Elastic IP</text>
+    <path d="M 529 435 V 453 H 620 V 476" fill="none" stroke="#1d54a4" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ingress)"/>
+    <path d="M 529 453 H 507 V 476" fill="none" stroke="#1d54a4" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ingress)"/>
+    <path d="M 711 479 V 437" fill="none" stroke="#a34e00" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#egress)"/>
+    <text x="785" y="461" font-size="13" fill="#a34e00" text-anchor="end" font-weight="700">TCP 443</text>
+    <rect x="444" y="479" width="352" height="128" rx="10" fill="#f7faff" stroke="#9ab8e1" stroke-width="1.5"/>
+    <text x="456" y="507" font-size="17" fill="#172337" text-anchor="start" font-weight="700">Частная · app-b</text>
+    <text x="783" y="507" font-size="15" fill="#40516a" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">10.72.17.0/24</text>
+    <rect x="454" y="527" width="106" height="65" rx="8" fill="#ffffff" stroke="#9ab8e1" stroke-width="1.5"/>
+    <text x="507" y="553" font-size="17" fill="#1d54a4" text-anchor="middle" font-weight="700">Витрина</text>
+    <text x="507" y="575" font-size="14" fill="#40516a" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">shop-web</text>
+    <rect x="567" y="527" width="106" height="65" rx="8" fill="#ffffff" stroke="#9ab8e1" stroke-width="1.5"/>
+    <text x="620" y="553" font-size="17" fill="#1d54a4" text-anchor="middle" font-weight="700">API</text>
+    <text x="620" y="575" font-size="14" fill="#40516a" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">shop-api</text>
+    <rect x="680" y="527" width="106" height="65" rx="8" fill="#ffffff" stroke="#c8d1dd" stroke-width="1.5"/>
+    <text x="733" y="553" font-size="17" fill="#172337" text-anchor="middle" font-weight="700">Сборщик</text>
+    <text x="733" y="575" font-size="14" fill="#40516a" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">shop-worker</text>
+    <path d="M 620 592 V 614 H 531 V 636" fill="none" stroke="#66428f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#database)"/>
+    <path d="M 643 592 V 615 H 733 V 592" fill="none" stroke="#18664f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 702 615 V 636" fill="none" stroke="#18664f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#kafka)"/>
+    <rect x="454" y="640" width="154" height="38" rx="8" fill="#f3edfc" stroke="#c4b0e2" stroke-width="1.5"/>
+    <rect x="625" y="640" width="154" height="38" rx="8" fill="#e9f7f0" stroke="#a0cdbb" stroke-width="1.5"/>
+    <text x="531" y="664" font-size="15" fill="#66428f" text-anchor="middle" font-weight="700">DNS RDS · 5432</text>
+    <text x="702" y="664" font-size="15" fill="#18664f" text-anchor="middle" font-weight="700">MSK · TLS 9098</text>
+    <rect x="444" y="701" width="352" height="129" rx="10" fill="#f7f5fc" stroke="#c4b0e2" stroke-width="1.5"/>
+    <text x="456" y="727" font-size="17" fill="#172337" text-anchor="start" font-weight="700">Данные · data-b</text>
+    <text x="783" y="727" font-size="15" fill="#40516a" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">10.72.18.0/26</text>
+    <rect x="454" y="743" width="154" height="49" rx="8" fill="#f3edfc" stroke="#c4b0e2" stroke-width="1.5"/>
+    <rect x="625" y="743" width="154" height="49" rx="8" fill="#e9f7f0" stroke="#a0cdbb" stroke-width="1.5"/>
+    <text x="531" y="763" font-size="16" fill="#66428f" text-anchor="middle" font-weight="700">Standby RDS</text>
+    <text x="531" y="782" font-size="13" fill="#40516a" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">shop-db</text>
+    <text x="702" y="763" font-size="16" fill="#18664f" text-anchor="middle" font-weight="700">Брокер MSK B</text>
+    <text x="702" y="782" font-size="13" fill="#40516a" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">shop-msk</text>
+    <text x="456" y="814" font-size="14" fill="#40516a" text-anchor="start">0.0.0.0/0 → NAT-B · маршрут подсети</text>
+    <path d="M 915 217 V 311" fill="none" stroke="#f4f7fb" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 915 217 V 311" fill="none" stroke="#1d54a4" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ingress)"/>
+    <path d="M 1097 314 V 244" fill="none" stroke="#a34e00" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="1006" y="296" font-size="18" fill="#172337" text-anchor="middle" font-weight="700">Зона C · euc1-az3</text>
+    <rect x="830" y="314" width="352" height="121" rx="10" fill="#e8f1ff" stroke="#9ab8e1" stroke-width="1.5"/>
+    <text x="842" y="341" font-size="17" fill="#172337" text-anchor="start" font-weight="700">Публичная · public-c</text>
+    <text x="1169" y="341" font-size="15" fill="#40516a" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">10.72.32.0/26</text>
+    <rect x="840" y="358" width="150" height="62" rx="8" fill="#ffffff" stroke="#9ab8e1" stroke-width="1.5"/>
+    <text x="915" y="384" font-size="17" fill="#1d54a4" text-anchor="middle" font-weight="700">Узел ALB</text>
+    <text x="915" y="406" font-size="14" fill="#40516a" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">shop-alb</text>
+    <rect x="1022" y="358" width="150" height="62" rx="8" fill="#fff3e1" stroke="#e1bc81" stroke-width="1.5"/>
+    <text x="1097" y="384" font-size="17" fill="#a34e00" text-anchor="middle" font-weight="700">NAT-C</text>
+    <text x="1097" y="406" font-size="14" fill="#40516a" text-anchor="middle">Elastic IP</text>
+    <path d="M 915 435 V 453 H 1006 V 476" fill="none" stroke="#1d54a4" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ingress)"/>
+    <path d="M 915 453 H 893 V 476" fill="none" stroke="#1d54a4" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ingress)"/>
+    <path d="M 1097 479 V 437" fill="none" stroke="#a34e00" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#egress)"/>
+    <text x="1171" y="461" font-size="13" fill="#a34e00" text-anchor="end" font-weight="700">TCP 443</text>
+    <rect x="830" y="479" width="352" height="128" rx="10" fill="#f7faff" stroke="#9ab8e1" stroke-width="1.5"/>
+    <text x="842" y="507" font-size="17" fill="#172337" text-anchor="start" font-weight="700">Частная · app-c</text>
+    <text x="1169" y="507" font-size="15" fill="#40516a" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">10.72.33.0/24</text>
+    <rect x="840" y="527" width="106" height="65" rx="8" fill="#ffffff" stroke="#9ab8e1" stroke-width="1.5"/>
+    <text x="893" y="553" font-size="17" fill="#1d54a4" text-anchor="middle" font-weight="700">Витрина</text>
+    <text x="893" y="575" font-size="14" fill="#40516a" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">shop-web</text>
+    <rect x="953" y="527" width="106" height="65" rx="8" fill="#ffffff" stroke="#9ab8e1" stroke-width="1.5"/>
+    <text x="1006" y="553" font-size="17" fill="#1d54a4" text-anchor="middle" font-weight="700">API</text>
+    <text x="1006" y="575" font-size="14" fill="#40516a" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">shop-api</text>
+    <rect x="1066" y="527" width="106" height="65" rx="8" fill="#ffffff" stroke="#c8d1dd" stroke-width="1.5"/>
+    <text x="1119" y="553" font-size="17" fill="#172337" text-anchor="middle" font-weight="700">Сборщик</text>
+    <text x="1119" y="575" font-size="14" fill="#40516a" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">shop-worker</text>
+    <path d="M 1006 592 V 614 H 917 V 636" fill="none" stroke="#66428f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#database)"/>
+    <path d="M 1029 592 V 615 H 1119 V 592" fill="none" stroke="#18664f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 1088 615 V 636" fill="none" stroke="#18664f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#kafka)"/>
+    <rect x="840" y="640" width="154" height="38" rx="8" fill="#f3edfc" stroke="#c4b0e2" stroke-width="1.5"/>
+    <rect x="1011" y="640" width="154" height="38" rx="8" fill="#e9f7f0" stroke="#a0cdbb" stroke-width="1.5"/>
+    <text x="917" y="664" font-size="15" fill="#66428f" text-anchor="middle" font-weight="700">DNS RDS · 5432</text>
+    <text x="1088" y="664" font-size="15" fill="#18664f" text-anchor="middle" font-weight="700">MSK · TLS 9098</text>
+    <rect x="830" y="701" width="352" height="129" rx="10" fill="#f7f5fc" stroke="#c4b0e2" stroke-width="1.5"/>
+    <text x="842" y="727" font-size="17" fill="#172337" text-anchor="start" font-weight="700">Данные · data-c</text>
+    <text x="1169" y="727" font-size="15" fill="#40516a" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">10.72.34.0/26</text>
+    <rect x="840" y="743" width="154" height="49" rx="8" fill="#eef2f6" stroke="#c8d1dd" stroke-width="1.5"/>
+    <rect x="1011" y="743" width="154" height="49" rx="8" fill="#e9f7f0" stroke="#a0cdbb" stroke-width="1.5"/>
+    <text x="917" y="763" font-size="14" fill="#40516a" text-anchor="middle" font-weight="700">Группа подсетей RDS</text>
+    <text x="917" y="782" font-size="13" fill="#40516a" text-anchor="middle">Резерв адресов</text>
+    <text x="1088" y="763" font-size="16" fill="#18664f" text-anchor="middle" font-weight="700">Брокер MSK C</text>
+    <text x="1088" y="782" font-size="13" fill="#40516a" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">shop-msk</text>
+    <text x="842" y="814" font-size="14" fill="#40516a" text-anchor="start">0.0.0.0/0 → NAT-C · маршрут подсети</text>
+    <path d="M 145 678 V 685 H 917 V 678 M 531 678 V 685" fill="none" stroke="#66428f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 145 685 V 698" fill="none" stroke="#66428f" stroke-width="2.6" stroke-linecap="round" marker-end="url(#database)"/>
+    <path d="M 531 685 V 700" fill="none" stroke="#66428f" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="3 4"/>
+    <path d="M 316 678 V 698 M 702 678 V 698" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+    <path d="M 316 678 V 698" fill="none" stroke="#18664f" stroke-width="2.6" stroke-linecap="round" marker-end="url(#kafka)"/>
+    <path d="M 702 678 V 698" fill="none" stroke="#18664f" stroke-width="2.6" stroke-linecap="round" marker-end="url(#kafka)"/>
+    <path d="M 1088 678 V 698" fill="none" stroke="#18664f" stroke-width="2.6" stroke-linecap="round" marker-end="url(#kafka)"/>
+    <rect x="48" y="862" width="558" height="39" rx="8" fill="#f3edfc" stroke="#c4b0e2" stroke-width="1.5"/>
+    <text x="327" y="887" font-size="16" fill="#66428f" text-anchor="middle" font-weight="700">RDS Multi-AZ · один DNS для всех зон, синхронный standby</text>
+    <rect x="634" y="862" width="558" height="39" rx="8" fill="#e9f7f0" stroke="#a0cdbb" stroke-width="1.5"/>
+    <text x="913" y="887" font-size="16" fill="#18664f" text-anchor="middle" font-weight="700">Amazon MSK · один приватный кластер Kafka в трёх зонах</text>
+    <path d="M 345 125 H 471" fill="none" stroke="#1d54a4" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ingress)"/>
+    <text x="409" y="112" font-size="13" fill="#1d54a4" text-anchor="middle" font-weight="700">80 / 443</text>
+    <path d="M 769 125 H 895" fill="none" stroke="#a34e00" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#egress)"/>
+    <text x="831" y="112" font-size="13" fill="#a34e00" text-anchor="middle" font-weight="700">HTTPS</text>
+    <rect x="31" y="90" width="314" height="67" rx="12" fill="#e8f1ff" stroke="#9ab8e1" stroke-width="1.5"/>
+    <text x="188" y="119" font-size="20" fill="#172337" text-anchor="middle" font-weight="700">Покупатели</text>
+    <text x="188" y="141" font-size="15" fill="#40516a" text-anchor="middle">DNS магазина в Route 53</text>
+    <rect x="475" y="90" width="290" height="67" rx="12" fill="#eef2f6" stroke="#aebcd0" stroke-width="1.5"/>
+    <text x="620" y="119" font-size="20" fill="#172337" text-anchor="middle" font-weight="700">Internet Gateway</text>
+    <text x="620" y="141" font-size="15" fill="#40516a" text-anchor="middle">IGW подключён к VPC</text>
+    <rect x="899" y="90" width="310" height="67" rx="12" fill="#fff3e1" stroke="#e1bc81" stroke-width="1.5"/>
+    <text x="1054" y="119" font-size="20" fill="#172337" text-anchor="middle" font-weight="700">Внешние HTTPS API</text>
+    <text x="1054" y="141" font-size="15" fill="#40516a" text-anchor="middle">Systems Manager · Secrets Manager</text>
+    <path d="M 54 948 H 84" fill="none" stroke="#1d54a4" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ingress)"/>
+    <text x="97" y="953" font-size="15" fill="#40516a" text-anchor="start">ALB → витрина и API · 8443</text>
+    <path d="M 350 948 H 380" fill="none" stroke="#a34e00" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#egress)"/>
+    <text x="393" y="953" font-size="15" fill="#40516a" text-anchor="start">Выход через NAT и IGW</text>
+    <path d="M 640 948 H 670" fill="none" stroke="#66428f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#database)"/>
+    <text x="683" y="953" font-size="15" fill="#40516a" text-anchor="start">API → PostgreSQL</text>
+    <path d="M 906 948 H 936" fill="none" stroke="#18664f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#kafka)"/>
+    <text x="949" y="953" font-size="15" fill="#40516a" text-anchor="start">API и сборщики → Kafka</text>
+  </g>
+</svg>
