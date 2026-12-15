@@ -1,0 +1,5 @@
+services:
+  topic-init:
+    environment:
+      KAFKA_TOPIC_RETENTION_MS: "20000"
+      KAFKA_TOPIC_SEGMENT_MS: "3000"

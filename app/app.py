@@ -1,6 +1,7 @@
 """Демонстрационное API TechShop."""
 
 from collections import deque
+from os import environ
 from threading import Lock
 from time import sleep
 from uuid import uuid4
@@ -35,6 +36,11 @@ PRODUCTS = (
 products_by_id = {item["id"]: item for item in PRODUCTS}
 orders = deque(maxlen=100)
 orders_lock = Lock()
+order_publisher = None
+if environ.get("KAFKA_BOOTSTRAP_SERVERS"):
+    from order_events import OrderPublisher, PublishError
+
+    order_publisher = OrderPublisher()
 
 
 @app.get("/")
@@ -77,6 +83,19 @@ def create_order():
         "amount_eur": product["price"] * quantity,
         "status": "created",
     }
+    if order_publisher is not None:
+        try:
+            order["kafka"] = order_publisher.publish(order)
+        except PublishError as error:
+            telemetry.log_record(
+                level="ERROR", message="order_publish_failed", endpoint="/orders", status_code=503,
+                trace_id=telemetry.active_trace_id(), order_id=order["order_id"], error=str(error),
+            )
+            return {"error": "Kafka не подтвердила приём заказа."}, 503
+        telemetry.log_record(
+            level="INFO", message="order_published", endpoint="/orders", status_code=201,
+            trace_id=telemetry.active_trace_id(), order_id=order["order_id"], **order["kafka"],
+        )
     with orders_lock:
         orders.appendleft(order)
     g.log_message = "order_created"

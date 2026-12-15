@@ -1,6 +1,8 @@
 *
 !requirements.txt
+!requirements-kafka.txt
 !app.py
+!order_events.py
 !telemetry.py
 !experiments.py
 !templates/

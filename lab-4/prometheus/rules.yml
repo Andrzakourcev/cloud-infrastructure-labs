@@ -1,0 +1,26 @@
+groups:
+  - name: techshop-kafka
+    rules:
+      - alert: HighConsumerLag
+        expr: max(kafka_consumergroup_lag_sum) > 6
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: Группа сборщиков отстаёт больше чем на шесть сообщений.
+
+      - alert: KafkaUnavailable
+        expr: techshop_kafka_reachable{job="techshop-api"} == 0
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: API не может запросить метаданные у Kafka.
+
+      - alert: OrderPublishErrors
+        expr: sum(increase(techshop_kafka_publish_total{result="error"}[1m])) > 0
+        for: 5s
+        labels:
+          severity: warning
+        annotations:
+          summary: Kafka не подтвердила приём одного или нескольких заказов.

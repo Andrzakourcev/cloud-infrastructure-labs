@@ -1,0 +1,52 @@
+{
+  "uid": "techshop-kafka",
+  "title": "TechShop Kafka",
+  "schemaVersion": 39,
+  "tags": ["techshop", "kafka"],
+  "refresh": "5s",
+  "time": {"from": "now-15m", "to": "now"},
+  "panels": [
+    {
+      "id": 1,
+      "title": "Отставание по партициям",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"min": 0, "decimals": 0}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "clamp_min(kafka_consumergroup_lag, 0)", "legendFormat": "p{{partition}}"}]
+    },
+    {
+      "id": 2,
+      "title": "Заказы за минуту",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"min": 0, "decimals": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "sum(increase(techshop_kafka_publish_total{result=\"success\"}[1m]))", "legendFormat": "Kafka подтвердила"},
+        {"refId": "B", "expr": "sum(increase(techshop_kafka_process_total{result=\"success\"}[1m]))", "legendFormat": "Сборщики обработали"}
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Доступность Kafka из API",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"min": 0, "max": 1, "decimals": 0}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "techshop_kafka_reachable", "legendFormat": "Ответ на запрос метаданных"}]
+    },
+    {
+      "id": 4,
+      "title": "Ошибки за минуту",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"min": 0, "decimals": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "sum(increase(techshop_kafka_publish_total{result=\"error\"}[1m]))", "legendFormat": "Публикация"},
+        {"refId": "B", "expr": "sum(increase(techshop_kafka_process_total{result=~\"rejected|error\"}[1m]))", "legendFormat": "Обработка"}
+      ]
+    }
+  ]
+}
