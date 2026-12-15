@@ -1,0 +1,191 @@
+name: techshop-lab4
+
+x-runtime: &runtime
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-kafka-client: &kafka-client
+  KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+  KAFKA_TOPIC: ${KAFKA_TOPIC:-orders}
+
+x-worker-image: &worker-image
+  image: techshop-lab4-worker:local
+  build: ./worker
+
+x-worker-env: &worker-env
+  <<: *kafka-client
+  KAFKA_CONSUMER_GROUP: ${KAFKA_CONSUMER_GROUP:-order-pickers}
+  WORKER_DELAY_SECONDS: ${WORKER_DELAY_SECONDS:-0.5}
+
+x-worker: &worker
+  <<: [*runtime, *worker-image]
+  stop_grace_period: 12s
+  depends_on:
+    topic-init:
+      condition: service_completed_successfully
+  healthcheck:
+    test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8081/healthz', timeout=2).close()"]
+    interval: 10s
+    timeout: 3s
+    retries: 5
+
+services:
+  kafka:
+    <<: *runtime
+    image: apache/kafka:4.1.2
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: BROKER://:29092,CONTROLLER://:29093
+      KAFKA_ADVERTISED_LISTENERS: BROKER://kafka:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: BROKER:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: BROKER
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 1000
+      KAFKA_LOG_RETENTION_CHECK_INTERVAL_MS: 5000
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-broker-api-versions.sh", "--bootstrap-server", "127.0.0.1:29092"]
+      interval: 15s
+      timeout: 10s
+      retries: 6
+      start_period: 15s
+
+  topic-init:
+    <<: [*runtime, *worker-image]
+    command: ["python", "setup_topic.py"]
+    restart: "no"
+    environment:
+      <<: *kafka-client
+      KAFKA_TOPIC_PARTITIONS: "1"
+      KAFKA_TOPIC_RETENTION_MS: "172800000"
+      KAFKA_TOPIC_SEGMENT_MS: "3600000"
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  api:
+    <<: *runtime
+    build:
+      context: ../app
+      args:
+        WITH_KAFKA: "1"
+    environment:
+      <<: *kafka-client
+      KAFKA_CLIENT_ID: techshop-api
+    ports:
+      - "127.0.0.1:${TECHSHOP_PORT:-8084}:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/healthz', timeout=2).close()"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      topic-init:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *worker
+    environment:
+      <<: *worker-env
+      WORKER_NAME: picker-1
+    ports:
+      - "127.0.0.1:${WORKER_PORT:-8086}:8081"
+
+  worker-2:
+    <<: *worker
+    profiles: [sale]
+    environment:
+      <<: *worker-env
+      WORKER_NAME: picker-2
+    ports:
+      - "127.0.0.1:${WORKER_2_PORT:-8087}:8081"
+
+  kafka-ui:
+    <<: *runtime
+    image: ghcr.io/kafbat/kafka-ui:v1.5.1
+    environment:
+      KAFKA_CLUSTERS_0_NAME: techshop
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      AUTH_TYPE: DISABLED
+      JAVA_TOOL_OPTIONS: -Xms128m -Xmx384m
+    ports:
+      - "127.0.0.1:${KAFKA_UI_PORT:-8085}:8080"
+    depends_on:
+      topic-init:
+        condition: service_completed_successfully
+
+  kafka-exporter:
+    <<: *runtime
+    image: danielqsj/kafka-exporter:v1.9.0
+    command:
+      - --kafka.server=kafka:29092
+      - --kafka.version=3.8.0
+      - --topic.filter=^${KAFKA_TOPIC:-orders}$$
+      - --group.filter=^${KAFKA_CONSUMER_GROUP:-order-pickers}$$
+    depends_on:
+      topic-init:
+        condition: service_completed_successfully
+
+  prometheus:
+    <<: *runtime
+    image: prom/prometheus:v3.13.7-busybox
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      - --storage.tsdb.retention.size=256MB
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9094}:9090"
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  grafana:
+    <<: *runtime
+    image: grafana/grafana:13.1.12-slim
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in lab-4/.env}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3004}:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      prometheus:
+        condition: service_healthy
+
+volumes:
+  kafka-data:
+  prometheus-data:
+  grafana-data:
