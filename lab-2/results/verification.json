@@ -1,0 +1,53 @@
+{
+  "checked_at_utc": "2026-12-15T05:12:28.071055+00:00",
+  "load_started_utc": "2026-12-15T05:12:01.907923+00:00",
+  "all_firing_at_utc": "2026-12-15T05:12:26.005732+00:00",
+  "prometheus_target": "http://api:8080/metrics",
+  "grafana": {
+    "uid": "techshop-red",
+    "panel_count": 3,
+    "sources": [
+      "jaeger",
+      "loki",
+      "prometheus"
+    ]
+  },
+  "red_peaks": {
+    "rps": 22.7565,
+    "error_ratio": 0.2216,
+    "p95_seconds": 1.8129
+  },
+  "error_log": {
+    "timestamp": "2026-12-15T05:11:58.186Z",
+    "endpoint": "/orders/error",
+    "level": "ERROR",
+    "status_code": 500,
+    "trace_id": "119ed9ef3525a780054ce0c27eb89dea"
+  },
+  "normal_trace": {
+    "trace_id": "5ae6a2f15dd81609e2fd4224887422e1",
+    "server_span": "GET /api/v1/products",
+    "error": false
+  },
+  "error_trace": {
+    "trace_id": "119ed9ef3525a780054ce0c27eb89dea",
+    "server_span": "POST /orders/error",
+    "error": true
+  },
+  "slow_trace": {
+    "trace_id": "f7495ea590f6d3fce87beb8913e63870",
+    "server_span": "GET /orders/slow",
+    "child_span": "slow-dependency",
+    "child_duration_ms": 1650.389
+  },
+  "alerts_firing": {
+    "HighLatency": "2026-12-15T05:12:19.518Z",
+    "HighRequestRate": "2026-12-15T05:12:24.518Z",
+    "HighErrorRate": "2026-12-15T05:12:19.518Z"
+  },
+  "webhook_delivered": {
+    "HighErrorRate": "2026-12-15T05:12:20.537Z",
+    "HighLatency": "2026-12-15T05:12:20.539Z",
+    "HighRequestRate": "2026-12-15T05:12:25.531Z"
+  }
+}
