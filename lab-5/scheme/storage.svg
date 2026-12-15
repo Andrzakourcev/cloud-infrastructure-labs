@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="866" viewBox="0 0 1280 866" role="img" aria-labelledby="title description">
+  <title id="title">TechShop. Архитектура хранения</title>
+  <desc id="description">Покупатели обращаются к CloudFront. Запросы к статике направляются в закрытый бакет S3, прочие запросы идут через ALB к витрине и API на EC2. Экземпляры используют корневые диски gp3 и общий каталог EFS. API пишет в PostgreSQL на RDS io2 и публикует заказы в MSK. Worker читает MSK. Снимки EBS и RDS хранятся в регионе, логические копии PostgreSQL переходят в классы S3 Glacier по жизненному циклу.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L9 4.5L0 9Z" fill="#40516a"/>
+    </marker>
+    <marker id="backup-arrow" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L9 4.5L0 9Z" fill="#3a745e"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="866" fill="#ffffff"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="44" y="53" font-size="34" font-weight="700" fill="#172337">TechShop · архитектура хранения</text>
+    <text x="46" y="83" font-size="19" fill="#40516a">Лабораторная № 5 · проект для AWS Frankfurt · три зоны доступности</text>
+
+    <path d="M52 228H640V124Q640 110 654 110H914Q928 110 928 124V228H1228Q1248 228 1248 248V822Q1248 842 1228 842H52Q32 842 32 822V248Q32 228 52 228Z" fill="#f4f7fb" stroke="#b6c4d6" stroke-width="1.5"/>
+    <text x="977" y="255" font-size="16" font-weight="700" fill="#40516a">AWS Frankfurt · eu-central-1</text>
+
+    <g fill="none" stroke="#40516a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)">
+      <path d="M211 162H267"/>
+      <path d="M490 162H656"/>
+      <path d="M320 199V231H209V274"/>
+      <path d="M784 199V274"/>
+      <path d="M651 325H510V406H188V469"/>
+      <path d="M716 376V434H489V469"/>
+      <path d="M832 376V469"/>
+      <path d="M918 526H982"/>
+    </g>
+    <g fill="none" stroke="#3a745e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#backup-arrow)">
+      <path d="M433 579V627H201V685"/>
+      <path d="M548 579V644H583V685"/>
+      <path d="M1096 579V685"/>
+      <path d="M926 325H1228V747H1219"/>
+    </g>
+
+    <g stroke-width="1.5">
+      <rect x="54" y="130" width="157" height="64" rx="12" fill="#f4f7fb" stroke="#9caec5"/>
+      <rect x="270" y="124" width="220" height="76" rx="12" fill="#eaf3ff" stroke="#86a9d8"/>
+      <rect x="659" y="124" width="250" height="76" rx="12" fill="#eaf3ff" stroke="#86a9d8"/>
+      <rect x="54" y="278" width="312" height="98" rx="12" fill="#fff6e8" stroke="#d7b079"/>
+      <rect x="651" y="278" width="275" height="98" rx="12" fill="#eaf3ff" stroke="#86a9d8"/>
+      <rect x="54" y="473" width="270" height="106" rx="12" fill="#f1edf9" stroke="#aaa0c7"/>
+      <rect x="370" y="473" width="238" height="106" rx="12" fill="#f1edf9" stroke="#aaa0c7"/>
+      <rect x="652" y="473" width="266" height="106" rx="12" fill="#f1edf9" stroke="#aaa0c7"/>
+      <rect x="986" y="473" width="230" height="106" rx="12" fill="#eaf3ff" stroke="#86a9d8"/>
+      <rect x="54" y="689" width="290" height="105" rx="12" fill="#eef8f3" stroke="#96bba8"/>
+      <rect x="408" y="689" width="355" height="105" rx="12" fill="#eef8f3" stroke="#96bba8"/>
+      <rect x="900" y="689" width="316" height="105" rx="12" fill="#eef8f3" stroke="#96bba8"/>
+    </g>
+
+    <g fill="#172337" font-size="21" font-weight="700">
+      <text x="73" y="169" font-size="20">Покупатели</text>
+      <text x="290" y="155">CloudFront</text>
+      <text x="680" y="155">Публичный ALB</text>
+      <text x="73" y="309">S3 Standard · статика</text>
+      <text x="670" y="309">Frontend и API на EC2</text>
+      <text x="73" y="505">EFS Regional</text>
+      <text x="389" y="505">RDS PostgreSQL</text>
+      <text x="671" y="505">Amazon MSK</text>
+      <text x="1005" y="505">Worker на EC2</text>
+      <text x="73" y="722">Резервные копии RDS</text>
+      <text x="427" y="722">S3 · логические копии</text>
+      <text x="919" y="722">Снапшоты EBS</text>
+    </g>
+    <g fill="#40516a" font-size="16">
+      <text x="290" y="179">Кэширование статики</text>
+      <text x="680" y="179">Маршрутизация из ЛР3</text>
+      <text x="73" y="334">Изображения, CSS, JS</text>
+      <text x="73" y="356">Закрытый бакет</text>
+      <text x="670" y="334">Корневые диски EBS gp3</text>
+      <text x="670" y="356">Приватные подсети приложений</text>
+      <text x="73" y="530">Рабочий каталог подготовки</text>
+      <text x="73" y="553">Точки монтирования в трёх AZ</text>
+      <text x="389" y="530">Multi-AZ DB instance</text>
+      <text x="389" y="553">io2 · primary и standby</text>
+      <text x="671" y="530">orders · 3 брокера, RF 3</text>
+      <text x="671" y="553">EBS по 20 ГиБ на брокер</text>
+      <text x="1005" y="530">Группа order-pickers</text>
+      <text x="1005" y="553">Корневой диск gp3</text>
+      <text x="73" y="747">Снапшоты и восстановление</text>
+      <text x="73" y="770">на момент времени в регионе</text>
+      <text x="427" y="747">Versioning · Standard → Standard-IA</text>
+      <text x="427" y="770">→ Glacier Flexible → Deep Archive</text>
+      <text x="919" y="747">Восстановление тома</text>
+      <text x="919" y="770">в любой зоне региона</text>
+      <text x="54" y="823">Логи приложения и VPC → CloudWatch Logs</text>
+    </g>
+    <g font-size="15" font-weight="600" fill="#40516a">
+      <text x="240" y="151" text-anchor="middle" font-size="14">HTTPS</text>
+      <text x="574" y="151" text-anchor="middle">Остальные пути</text>
+      <text x="334" y="222">/assets/* · OAC</text>
+      <text x="801" y="248">HTTPS · 8443</text>
+      <text x="350" y="395" text-anchor="middle">NFSv4.1 · TCP 2049</text>
+      <text x="600" y="424" text-anchor="middle">API · TCP 5432</text>
+      <text x="848" y="431">order.created</text>
+      <text x="951" y="514" text-anchor="middle" font-size="14">читает</text>
+    </g>
+    <g font-size="15" font-weight="600" fill="#305e4c">
+      <text x="319" y="616" text-anchor="middle">Снимки RDS</text>
+      <text x="601" y="634">pg_dump из API</text>
+      <text x="1129" y="315" text-anchor="middle">Снимки gp3</text>
+    </g>
+  </g>
+</svg>
