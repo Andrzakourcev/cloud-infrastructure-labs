@@ -7,3 +7,17 @@
 .terraform/
 *.tfstate
 *.tfstate.*
+
+# Python and local lab data
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.log
+*.log.*
+*.jsonl
+secrets/
+container-data/
+id_ed25519
+id_rsa

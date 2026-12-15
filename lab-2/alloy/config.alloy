@@ -1,0 +1,31 @@
+loki.source.file "techshop" {
+  targets = [{
+    __path__ = "/var/log/techshop/requests.jsonl",
+    service  = "techshop-api",
+  }]
+  forward_to = [loki.process.techshop.receiver]
+}
+
+loki.process "techshop" {
+  forward_to = [loki.write.local.receiver]
+
+  stage.json {
+    expressions = { timestamp = "timestamp" }
+  }
+
+  stage.timestamp {
+    source            = "timestamp"
+    format            = "RFC3339Nano"
+    action_on_failure = "skip"
+  }
+
+  stage.label_drop {
+    values = ["filename"]
+  }
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

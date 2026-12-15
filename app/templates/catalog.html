@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TechShop</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='store.css') }}">
+  <script defer src="{{ url_for('static', filename='store.js') }}"></script>
+</head>
+<body>
+  <header class="top">
+    <strong class="brand">Tech<span>Shop</span></strong>
+    <nav aria-label="Разделы"><a href="#catalog">Каталог</a><a href="#experiments">Эксперименты</a></nav>
+  </header>
+  <main>
+    <section class="intro">
+      <h1>Периферия для ПК</h1>
+      <p>Клавиатуры, мыши и гарнитуры. Заказы на учебном стенде не оплачиваются.</p>
+    </section>
+    <section id="catalog" aria-labelledby="catalog-title">
+      <h2 id="catalog-title">Каталог</h2>
+      <div class="products">
+        {% for product in products %}
+        <article class="card">
+          <div class="illustration {{ product.illustration }}">
+            <svg viewBox="0 0 160 110" aria-hidden="true">
+              {% if product.illustration == 'keyboard' %}
+              <rect x="14" y="33" width="132" height="48" rx="8"/>
+              <path d="M25 47h110m-110 12h110m-106 11h20m10 0h46m10 0h16M35 42v22m19-22v22m19-22v22m19-22v22m19-22v22m19-22v22"/>
+              {% elif product.illustration == 'mouse' %}
+              <rect x="55" y="12" width="50" height="85" rx="25"/>
+              <path d="M55 48h50m-25-36v16m0 14v6m-4-20h8v14h-8z"/>
+              {% else %}
+              <path d="M38 61V53a42 42 0 0 1 84 0v8m0 20a18 18 0 0 1-18 17H85"/>
+              <rect x="31" y="52" width="23" height="35" rx="8"/>
+              <rect x="106" y="52" width="23" height="35" rx="8"/>
+              <path d="M83 94h12v8H83z"/>
+              {% endif %}
+            </svg>
+          </div>
+          <div class="description">
+            <p class="category">{{ product.category }}</p>
+            <h3>{{ product.name }}</h3>
+            <p>{{ product.detail }}</p>
+            <div class="purchase"><strong>{{ product.price }} €</strong><button type="button" data-product="{{ product.id }}">Заказать</button></div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      <p id="order-status" class="status" role="status" hidden></p>
+    </section>
+    <section id="experiments" class="experiments" aria-labelledby="experiment-title">
+      <h2 id="experiment-title">Эксперименты с API</h2>
+      <p>Каждая кнопка запускает серию запросов к TechShop на 36 секунд. Дождитесь завершения серии перед следующим запуском.</p>
+      <div class="actions">
+        <button type="button" data-scenario="errors">Создать ошибку</button>
+        <button type="button" data-scenario="latency">Создать задержку</button>
+        <button type="button" data-scenario="load">Нагрузка</button>
+      </div>
+      <p id="experiment-status" class="status" role="status" hidden></p>
+    </section>
+  </main>
+</body>
+</html>

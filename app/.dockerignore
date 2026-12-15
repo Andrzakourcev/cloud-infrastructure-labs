@@ -1,0 +1,9 @@
+*
+!requirements.txt
+!app.py
+!telemetry.py
+!experiments.py
+!templates/
+!templates/**
+!static/
+!static/**

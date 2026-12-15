@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="760" viewBox="0 0 1140 760" role="img" aria-labelledby="title description">
+  <title id="title">TechShop. Мониторинг API</title>
+  <desc id="description">Браузер посылает HTTP-запросы к TechShop API. Prometheus собирает метрики API и отправляет алерты в Alertmanager. Alertmanager возвращает уведомления через вебхук API. Alloy читает JSON-журнал приложения и передаёт записи в Loki. API отправляет трейсы прямо в Jaeger по OTLP/HTTP. Grafana запрашивает метрики из Prometheus, логи из Loki и связанные трейсы из Jaeger.</desc>
+  <defs>
+    <marker id="blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 7 3.5 L 0 7 Z" fill="#1d54a4"/>
+    </marker>
+    <marker id="orange" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 7 3.5 L 0 7 Z" fill="#a34e00"/>
+    </marker>
+    <marker id="green" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 7 3.5 L 0 7 Z" fill="#18664f"/>
+    </marker>
+    <marker id="purple" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 7 3.5 L 0 7 Z" fill="#66428f"/>
+    </marker>
+    <marker id="gray" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 7 3.5 L 0 7 Z" fill="#40516a"/>
+    </marker>
+  </defs>
+
+  <rect width="1140" height="760" fill="#ffffff"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="32" y="46" font-size="30" fill="#172337" font-weight="700">TechShop · мониторинг API</text>
+    <text x="33" y="75" font-size="18" fill="#40516a">Лабораторная № 2 · метрики, логи, трейсы и алерты</text>
+
+    <rect x="30" y="192" width="1080" height="545" rx="18" fill="#f4f7fb" stroke="#aebcd0" stroke-width="1.5"/>
+    <text x="52" y="221" font-size="18" fill="#172337" font-weight="700">Docker Compose · techshop-lab2</text>
+
+    <g fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 580 161 V 237" stroke="#1d54a4" marker-end="url(#blue)"/>
+      <path d="M 230 402 V 281 H 461" stroke="#1d54a4" marker-end="url(#blue)"/>
+      <path d="M 230 473 V 538" stroke="#a34e00" marker-end="url(#orange)"/>
+      <path d="M 105 581 H 65 V 350 H 407 V 304 H 461" stroke="#a34e00" marker-end="url(#orange)"/>
+      <path d="M 580 312 V 402" stroke="#18664f" marker-end="url(#green)"/>
+      <path d="M 580 473 V 538" stroke="#18664f" marker-end="url(#green)"/>
+      <path d="M 693 280 H 928 V 402" stroke="#66428f" marker-end="url(#purple)"/>
+      <path d="M 467 685 H 382 V 444 H 359" stroke="#40516a" stroke-dasharray="6 5" marker-end="url(#gray)"/>
+      <path d="M 580 656 V 620" stroke="#40516a" stroke-dasharray="6 5" marker-end="url(#gray)"/>
+      <path d="M 692 685 H 928 V 479" stroke="#40516a" stroke-dasharray="6 5" marker-end="url(#gray)"/>
+    </g>
+
+    <g stroke-width="1.5">
+      <rect x="467" y="101" width="226" height="60" rx="10" fill="#ffffff" stroke="#c8d1dd"/>
+      <rect x="467" y="244" width="226" height="68" rx="10" fill="#e8f1ff" stroke="#9ab8e1"/>
+      <rect x="105" y="408" width="248" height="65" rx="10" fill="#e8f1ff" stroke="#9ab8e1"/>
+      <rect x="105" y="544" width="248" height="70" rx="10" fill="#fff3e1" stroke="#e1bc81"/>
+      <rect x="467" y="408" width="226" height="65" rx="10" fill="#e9f7f0" stroke="#a0cdbb"/>
+      <rect x="467" y="544" width="226" height="70" rx="10" fill="#e9f7f0" stroke="#a0cdbb"/>
+      <rect x="804" y="408" width="248" height="65" rx="10" fill="#f3edfc" stroke="#c4b0e2"/>
+      <rect x="467" y="656" width="225" height="58" rx="10" fill="#ffffff" stroke="#c8d1dd"/>
+    </g>
+
+    <g text-anchor="middle" font-size="20" font-weight="700">
+      <text x="580" y="138" fill="#172337">Браузер</text>
+      <text x="580" y="270" fill="#1d54a4">TechShop API</text>
+      <text x="229" y="435" fill="#1d54a4">Prometheus</text>
+      <text x="229" y="573" fill="#a34e00">Alertmanager</text>
+      <text x="580" y="435" fill="#18664f">Grafana Alloy</text>
+      <text x="580" y="573" fill="#18664f">Loki</text>
+      <text x="928" y="435" fill="#66428f">Jaeger</text>
+      <text x="580" y="682" fill="#172337">Grafana</text>
+    </g>
+
+    <g fill="#40516a" text-anchor="middle" font-size="15">
+      <text x="580" y="294">Flask · порт 8080</text>
+      <text x="229" y="455">Метрики и правила RED</text>
+      <text x="229" y="594">Доставка уведомлений</text>
+      <text x="580" y="455">Чтение журнала API</text>
+      <text x="580" y="594">Хранение логов</text>
+      <text x="928" y="455">Просмотр трейсов</text>
+      <text x="580" y="701">Панели RED и поиск логов</text>
+    </g>
+
+    <g font-size="15">
+      <text x="595" y="184" fill="#1d54a4">HTTP через SSH-туннель</text>
+      <text x="293" y="269" fill="#1d54a4">GET /metrics</text>
+      <text x="245" y="514" fill="#a34e00">Алерты</text>
+      <text x="96" y="373" fill="#a34e00">POST /internal/alerts</text>
+      <text x="596" y="367" fill="#18664f">JSON-журнал</text>
+      <text x="596" y="513" fill="#18664f">Записи журнала</text>
+      <text x="762" y="268" fill="#66428f">OTLP/HTTP · 4318</text>
+      <text x="82" y="692" fill="#40516a">Пунктир: запросы Grafana</text>
+    </g>
+  </g>
+</svg>
