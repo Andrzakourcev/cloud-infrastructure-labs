@@ -3,14 +3,16 @@ FROM python:3.13.11-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 
-COPY requirements.txt .
+ARG WITH_KAFKA=0
+COPY requirements.txt requirements-kafka.txt ./
 RUN pip install --no-cache-dir -r requirements.txt \
+    && if [ "$WITH_KAFKA" = "1" ]; then pip install --no-cache-dir -r requirements-kafka.txt; fi \
     && groupadd --gid 10001 techshop \
     && useradd --no-log-init --uid 10001 --gid techshop techshop \
     && install -d -o techshop -g techshop /var/log/techshop \
     && install -o techshop -g techshop -m 0644 /dev/null /var/log/techshop/requests.jsonl
 
-COPY app.py telemetry.py experiments.py ./
+COPY app.py telemetry.py experiments.py order_events.py ./
 COPY templates/ templates/
 COPY static/ static/
 

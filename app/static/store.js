@@ -26,7 +26,10 @@ for (const button of document.querySelectorAll("[data-product]")) {
     button.disabled = true;
     try {
       const order = await submit("/orders", {product_id: button.dataset.product});
-      showStatus(orderStatus, `Заказ ${order.order_id} оформлен: ${order.product_name}.`);
+      const delivery = order.kafka;
+      const message = `Заказ ${order.order_id} оформлен: ${order.product_name}.`;
+      const details = delivery ? ` Топик ${delivery.topic}, партиция ${delivery.partition}, offset ${delivery.offset}.` : "";
+      showStatus(orderStatus, message + details);
     } catch (error) {
       showStatus(orderStatus, error.message, true);
     } finally {
