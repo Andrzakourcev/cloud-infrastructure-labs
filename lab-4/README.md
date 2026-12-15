@@ -1,7 +1,5 @@
 # Лабораторная № 4. Обработка заказов TechShop через Kafka
 
-Продолжили проект TechShop из [ЛР1](../lab-1/report.md) и [ЛР3](../lab-3/report.md). Взяли существующую витрину и API из [ЛР2](../lab-2/README.md) и добавили асинхронную сборку заказа. API публикует `order.created` в `orders`, сборщики читают события в группе `order-pickers`. [Задание преподавателя](https://github.com/KeladKaal/cloud-infrastructure/blob/main-rus/lecture-4-brokers-cache/lab.md)
-
 ```mermaid
 flowchart LR
     Catalog["Витрина TechShop"] -->|"POST /orders"| API["Flask API / Producer"]
