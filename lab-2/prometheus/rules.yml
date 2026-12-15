@@ -1,0 +1,35 @@
+groups:
+  - name: techshop-red
+    rules:
+      - record: techshop:request_rate:rps
+        expr: sum(rate(techshop_http_requests_total[30s]))
+
+      - record: techshop:error_rate:ratio
+        expr: sum(rate(techshop_http_errors_total[30s])) / clamp_min(techshop:request_rate:rps, 1e-9)
+
+      - record: techshop:request_duration:p95_seconds
+        expr: histogram_quantile(0.95, sum by (le) (rate(techshop_http_request_duration_seconds_bucket[30s])))
+
+      - alert: HighRequestRate
+        expr: techshop:request_rate:rps > 10
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: В TechShop поступает более 10 запросов в секунду.
+
+      - alert: HighErrorRate
+        expr: techshop:error_rate:ratio > 0.05 and techshop:request_rate:rps > 1
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: Доля ошибок HTTP 5xx в TechShop превысила 5%.
+
+      - alert: HighLatency
+        expr: techshop:request_duration:p95_seconds > 1 and techshop:request_rate:rps > 1
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: p95 времени ответа TechShop превысил 1 секунду.
