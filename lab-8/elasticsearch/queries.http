@@ -1,0 +1,33 @@
+GET /_cluster/health/techshop-logs
+GET /_cat/shards/techshop-logs-*?v
+GET /_cat/indices/techshop-logs-*?v&h=health,index,pri,rep,docs.count,pri.store.size&s=index
+GET /_cat/aliases/techshop-logs?v&h=alias,index,is_write_index&s=index
+GET /techshop-logs-*/_ilm/explain
+
+GET /techshop-logs/_search
+{
+  "query": {"match": {"message": "failed"}}
+}
+
+GET /techshop-logs/_search
+{
+  "query": {
+    "bool": {
+      "filter": [
+        {"term": {"level": "ERROR"}},
+        {"range": {"timestamp": {"gte": "now-1d", "lte": "now"}}}
+      ]
+    }
+  }
+}
+
+GET /techshop-logs/_search
+{
+  "query": {"term": {"trace_id": "00000000000000000000000000000003"}}
+}
+
+GET /techshop-logs/_search
+{
+  "size": 0,
+  "aggs": {"by_level": {"terms": {"field": "level"}}}
+}

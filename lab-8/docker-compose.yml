@@ -1,0 +1,292 @@
+name: techshop-lab8
+
+x-logs: &logs
+  driver: json-file
+  options:
+    max-size: "5m"
+    max-file: "3"
+
+x-runtime: &runtime
+  restart: unless-stopped
+  logging: *logs
+
+x-log-forward: &log-forward
+  fluentd-address: "127.0.0.1:24228"
+  fluentd-async: "true"
+  fluentd-buffer-limit: "4096"
+  fluentd-request-ack: "true"
+  fluentd-read-timeout: "4s"
+  fluentd-write-timeout: "4s"
+  cache-max-size: "5m"
+  cache-max-file: "2"
+
+x-configure: &configure
+  image: python:3.13.11-slim-bookworm
+  working_dir: /lab
+  volumes:
+    - ./scripts:/lab/scripts:ro
+    - ./elasticsearch:/lab/elasticsearch:ro
+    - ./kibana:/lab/kibana:ro
+  logging: *logs
+  restart: "no"
+
+x-kafka-client: &kafka-client
+  KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+  KAFKA_TOPIC: orders
+
+services:
+  elasticsearch:
+    <<: *runtime
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.26
+    environment:
+      cluster.name: techshop-lab8
+      node.name: elasticsearch
+      discovery.type: single-node
+      xpack.security.enabled: "true"
+      xpack.security.autoconfiguration.enabled: "false"
+      xpack.security.http.ssl.enabled: "false"
+      xpack.security.transport.ssl.enabled: "false"
+      xpack.ml.enabled: "false"
+      indices.lifecycle.poll_interval: 15s
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:?Run python3 scripts/create_env.py}
+      ES_JAVA_OPTS: "-Xms768m -Xmx768m"
+    mem_limit: 2g
+    stop_grace_period: 60s
+    ports:
+      - "127.0.0.1:9208:9200"
+    volumes:
+      - elastic-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", 'curl -fsS -u "elastic:$$ELASTIC_PASSWORD" http://127.0.0.1:9200/_cluster/health | grep -Eq ''"status":"(green|yellow)"''']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 35s
+
+  configure-elastic:
+    <<: *configure
+    command: ["python", "scripts/configure.py", "elastic"]
+    environment:
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:?}
+      KIBANA_SYSTEM_PASSWORD: ${KIBANA_SYSTEM_PASSWORD:?}
+      ELASTIC_WRITER_PASSWORD: ${ELASTIC_WRITER_PASSWORD:?}
+      ELASTIC_MONITOR_PASSWORD: ${ELASTIC_MONITOR_PASSWORD:?}
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+  kibana:
+    <<: *runtime
+    image: docker.elastic.co/kibana/kibana:8.19.26
+    environment:
+      SERVER_HOST: 0.0.0.0
+      ELASTICSEARCH_HOSTS: '["http://elasticsearch:9200"]'
+      ELASTICSEARCH_USERNAME: kibana_system
+      ELASTICSEARCH_PASSWORD: ${KIBANA_SYSTEM_PASSWORD:?}
+      XPACK_SECURITY_ENCRYPTIONKEY: ${KIBANA_SESSION_KEY:?}
+      XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY: ${KIBANA_SAVED_OBJECTS_KEY:?}
+      XPACK_REPORTING_ENABLED: "false"
+      TELEMETRY_ENABLED: "false"
+      TELEMETRY_OPTIN: "false"
+      NODE_OPTIONS: "--max-old-space-size=640"
+    mem_limit: 1280m
+    ports:
+      - "127.0.0.1:5608:5601"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:5601/api/status"]
+      interval: 10s
+      timeout: 4s
+      retries: 18
+      start_period: 50s
+    depends_on:
+      configure-elastic:
+        condition: service_completed_successfully
+
+  configure-kibana:
+    <<: *configure
+    command: ["python", "scripts/configure.py", "kibana"]
+    environment:
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:?}
+    depends_on:
+      kibana:
+        condition: service_healthy
+
+  fluent-bit:
+    <<: *runtime
+    image: cr.fluentbit.io/fluent/fluent-bit:5.2.2
+    entrypoint: ["/fluent-bit/bin/fluent-bit"]
+    command: ["-c", "/fluent-bit/lab/fluent-bit.conf"]
+    environment:
+      ELASTIC_WRITER_PASSWORD: ${ELASTIC_WRITER_PASSWORD:?}
+    ports:
+      - "127.0.0.1:24228:24224"
+    volumes:
+      - ./fluent-bit:/fluent-bit/lab:ro
+      - fluent-data:/buffers
+    mem_limit: 192m
+    depends_on:
+      configure-elastic:
+        condition: service_completed_successfully
+
+  kafka:
+    <<: *runtime
+    image: apache/kafka:4.1.2
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: BROKER://:29092,CONTROLLER://:29093
+      KAFKA_ADVERTISED_LISTENERS: BROKER://kafka:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: BROKER:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: BROKER
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 1000
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    mem_limit: 1g
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-broker-api-versions.sh", "--bootstrap-server", "127.0.0.1:29092"]
+      interval: 15s
+      timeout: 10s
+      retries: 8
+      start_period: 15s
+
+  topic-init:
+    image: techshop-lab8-worker:local
+    build: ../lab-4/worker
+    command: ["python", "setup_topic.py"]
+    logging: *logs
+    environment:
+      <<: *kafka-client
+      KAFKA_TOPIC_PARTITIONS: "1"
+      KAFKA_TOPIC_RETENTION_MS: "172800000"
+      KAFKA_TOPIC_SEGMENT_MS: "3600000"
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  api:
+    <<: *runtime
+    image: techshop-lab8-api:local
+    build:
+      context: ../app
+      args:
+        WITH_KAFKA: "1"
+    environment:
+      <<: *kafka-client
+      KAFKA_CLIENT_ID: techshop-api
+      TECHSHOP_LOG_TRACE_IDS: "true"
+    ports:
+      - "127.0.0.1:8088:8080"
+    mem_limit: 256m
+    logging:
+      driver: fluentd
+      options:
+        <<: *log-forward
+        tag: techshop.api
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/healthz', timeout=2).close()"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+    depends_on:
+      topic-init:
+        condition: service_completed_successfully
+      fluent-bit:
+        condition: service_started
+
+  worker:
+    <<: *runtime
+    image: techshop-lab8-worker:local
+    build: ../lab-4/worker
+    environment:
+      <<: *kafka-client
+      KAFKA_CONSUMER_GROUP: order-pickers
+      WORKER_NAME: picker-1
+    mem_limit: 192m
+    logging:
+      driver: fluentd
+      options:
+        <<: *log-forward
+        tag: techshop.worker
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8081/healthz', timeout=2).close()"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+    depends_on:
+      topic-init:
+        condition: service_completed_successfully
+      fluent-bit:
+        condition: service_started
+
+  elasticsearch-exporter:
+    <<: *runtime
+    image: quay.io/prometheuscommunity/elasticsearch-exporter:v1.10.0
+    command: ["--es.uri=http://elasticsearch:9200", "--es.timeout=4s"]
+    environment:
+      ES_USERNAME: techshop_monitor
+      ES_PASSWORD: ${ELASTIC_MONITOR_PASSWORD:?}
+    mem_limit: 128m
+    depends_on:
+      configure-elastic:
+        condition: service_completed_successfully
+
+  prometheus:
+    <<: *runtime
+    image: prom/prometheus:v3.13.7-busybox
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      - --storage.tsdb.retention.size=256MB
+    ports:
+      - "127.0.0.1:9098:9090"
+    mem_limit: 256m
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+
+  grafana:
+    <<: *runtime
+    image: grafana/grafana:13.1.12-slim
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+    ports:
+      - "127.0.0.1:3008:3000"
+    mem_limit: 384m
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 4s
+      retries: 8
+    depends_on:
+      prometheus:
+        condition: service_healthy
+
+volumes:
+  elastic-data:
+  fluent-data:
+  kafka-data:
+  prometheus-data:
+  grafana-data:
