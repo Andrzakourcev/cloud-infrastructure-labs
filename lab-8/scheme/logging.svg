@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="577" viewBox="0 0 1040 577" role="img" aria-labelledby="title description">
+  <title id="title">TechShop. Централизованное логирование</title>
+  <desc id="description">API публикует заказы в Kafka. Сборщик читает заказы из Kafka. Docker направляет JSON-логи API и сборщика в Fluent Bit, который записывает их через алиас в Elasticsearch. Kibana читает логи из Elasticsearch. Prometheus собирает метрики экспортёра и Grafana запрашивает их из Prometheus.</desc>
+  <defs>
+    <marker id="blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L7 3.5L0 7Z" fill="#225ba4"/>
+    </marker>
+    <marker id="green" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L7 3.5L0 7Z" fill="#197055"/>
+    </marker>
+    <marker id="purple" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L7 3.5L0 7Z" fill="#6a449c"/>
+    </marker>
+  </defs>
+
+  <rect width="1040" height="577" fill="#fff"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="29" y="46" font-size="29" font-weight="700" fill="#172337">TechShop · централизованное логирование</text>
+    <rect x="28" y="75" width="984" height="434" rx="18" fill="#f7f9fc" stroke="#aab9cf" stroke-width="1.5"/>
+    <text x="48" y="108" font-size="17" font-weight="700" fill="#40506a">Linux VPS · Docker Compose techshop-lab8</text>
+
+    <g fill="none" stroke="#225ba4" stroke-width="2.4" marker-end="url(#blue)">
+      <path d="M294 165H427"/>
+      <path d="M603 165H735"/>
+    </g>
+    <g fill="none" stroke="#197055" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#green)">
+      <path d="M181 198V243H183V284"/>
+      <path d="M846 198V243H238V284"/>
+      <path d="M294 323H389"/>
+      <path d="M756 323H642"/>
+    </g>
+    <g fill="none" stroke="#6a449c" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#purple)">
+      <path d="M244 442H388"/>
+      <path d="M579 442H735"/>
+      <path d="M841 417V385H514V362"/>
+    </g>
+
+    <g stroke-width="1.5">
+      <rect x="69" y="134" width="225" height="64" rx="11" fill="#eaf2fe" stroke="#9ab7df"/>
+      <rect x="427" y="134" width="176" height="64" rx="11" fill="#eaf2fe" stroke="#9ab7df"/>
+      <rect x="735" y="134" width="222" height="64" rx="11" fill="#eaf2fe" stroke="#9ab7df"/>
+      <rect x="69" y="284" width="225" height="78" rx="11" fill="#e7f6ef" stroke="#8bbba9"/>
+      <rect x="389" y="284" width="253" height="78" rx="11" fill="#e7f6ef" stroke="#8bbba9"/>
+      <rect x="756" y="284" width="168" height="78" rx="11" fill="#e7f6ef" stroke="#8bbba9"/>
+      <rect x="69" y="417" width="175" height="51" rx="11" fill="#f2ebfa" stroke="#bca9d8"/>
+      <rect x="388" y="417" width="191" height="51" rx="11" fill="#f2ebfa" stroke="#bca9d8"/>
+      <rect x="735" y="417" width="212" height="51" rx="11" fill="#f2ebfa" stroke="#bca9d8"/>
+    </g>
+
+    <g text-anchor="middle" fill="#172337" font-size="16">
+      <text x="181" y="160" font-weight="700">TechShop API / Producer</text>
+      <text x="181" y="182" fill="#40506a">Запросы и публикация заказов</text>
+      <text x="515" y="160" font-weight="700">Kafka</text>
+      <text x="515" y="182" fill="#40506a">Топик orders</text>
+      <text x="846" y="160" font-weight="700">Worker picker-1</text>
+      <text x="846" y="182" fill="#40506a">Сборка заказов</text>
+      <text x="181" y="314" font-weight="700">Fluent Bit</text>
+      <text x="181" y="338" fill="#40506a">Разбор JSON и буфер</text>
+      <text x="515" y="314" font-weight="700">Elasticsearch</text>
+      <text x="515" y="338" fill="#40506a">techshop-logs · ILM · том</text>
+      <text x="840" y="314" font-weight="700">Kibana</text>
+      <text x="840" y="338" fill="#40506a">Поиск по логам</text>
+      <text x="156" y="448" font-weight="700">Grafana</text>
+      <text x="484" y="448" font-weight="700">Prometheus</text>
+      <text x="841" y="448" font-weight="700">Elasticsearch Exporter</text>
+    </g>
+    <g font-size="13">
+      <text x="358" y="154" fill="#225ba4" text-anchor="middle">order.created</text>
+      <text x="670" y="154" fill="#225ba4" text-anchor="middle">Чтение</text>
+      <text x="486" y="233" fill="#197055" text-anchor="middle">JSON из stdout (Docker logging driver)</text>
+      <text x="345" y="313" fill="#197055" text-anchor="middle">Bulk</text>
+      <text x="699" y="313" fill="#197055" text-anchor="middle">Запросы</text>
+      <text x="666" y="433" fill="#6a449c" text-anchor="middle">Scrape</text>
+      <text x="329" y="433" fill="#6a449c" text-anchor="middle">PromQL</text>
+    </g>
+    <g font-size="15" font-weight="700">
+      <text x="50" y="547" fill="#225ba4">События заказов</text>
+      <text x="231" y="547" fill="#197055">Сбор и поиск логов</text>
+      <text x="434" y="547" fill="#6a449c">Запросы метрик</text>
+    </g>
+  </g>
+</svg>
