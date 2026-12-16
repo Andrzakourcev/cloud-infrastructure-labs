@@ -1,0 +1,158 @@
+{
+  "started_utc": "2026-12-16T01:06:32.844Z",
+  "health": {
+    "status": "yellow",
+    "number_of_nodes": 1,
+    "active_primary_shards": 3,
+    "unassigned_shards": 3
+  },
+  "logs": {
+    "fixtures": 30,
+    "match_failed": 3,
+    "errors_in_last_day": 8,
+    "sample_trace_id": "00000000000000000000000000000003",
+    "sample_trace_hits": 3,
+    "levels": {
+      "INFO": 17,
+      "WARN": 8,
+      "ERROR": 5
+    },
+    "error": {
+      "message": "simulated_order_failure",
+      "level": "ERROR",
+      "duration_ms": 0.31,
+      "@timestamp": "2026-12-16T01:06:33.300Z",
+      "source": "live",
+      "endpoint": "/orders/error",
+      "method": "POST",
+      "trace_id": "cfb744d98c084d03bd964848a5c744db",
+      "status_code": 500,
+      "service": "techshop-api",
+      "timestamp": "2026-12-16T01:06:33.300Z"
+    },
+    "slow": {
+      "message": "slow_dependency_completed",
+      "level": "INFO",
+      "duration_ms": 1651.23,
+      "@timestamp": "2026-12-16T01:06:34.958Z",
+      "source": "live",
+      "endpoint": "/orders/slow",
+      "method": "GET",
+      "trace_id": "2e85d16d3ffb4501851ff01f2e642f0a",
+      "status_code": 200,
+      "service": "techshop-api",
+      "timestamp": "2026-12-16T01:06:34.958Z"
+    },
+    "order": {
+      "api": {
+        "message": "order_created",
+        "level": "INFO",
+        "duration_ms": 13.79,
+        "@timestamp": "2026-12-16T01:06:34.979Z",
+        "source": "live",
+        "endpoint": "/orders",
+        "method": "POST",
+        "trace_id": "c2ae8cd89d184326841c2dd35984b98d",
+        "status_code": 201,
+        "service": "techshop-api",
+        "timestamp": "2026-12-16T01:06:34.979Z"
+      },
+      "producer": {
+        "message": "order_published",
+        "level": "INFO",
+        "partition": 0,
+        "@timestamp": "2026-12-16T01:06:34.978Z",
+        "source": "live",
+        "offset": 2,
+        "status_code": 201,
+        "endpoint": "/orders",
+        "topic": "orders",
+        "trace_id": "c2ae8cd89d184326841c2dd35984b98d",
+        "order_id": "92cdd8507600",
+        "service": "techshop-api",
+        "timestamp": "2026-12-16T01:06:34.978Z"
+      },
+      "worker": {
+        "message": "order_processed",
+        "worker_id": "picker-1",
+        "level": "INFO",
+        "partition": 0,
+        "@timestamp": "2026-12-16T01:06:35+00:00",
+        "source": "live",
+        "offset": 2,
+        "result": "success",
+        "service": "order-worker",
+        "order_id": "92cdd8507600",
+        "topic": "orders",
+        "timestamp": "2026-12-16T01:06:35+00:00"
+      }
+    }
+  },
+  "rollover": {
+    "before": "techshop-logs-000003",
+    "after": "techshop-logs-000004",
+    "demo_max_docs": 12,
+    "policy_restored": true,
+    "elapsed_seconds": 7.01,
+    "new_log_index": "techshop-logs-000004",
+    "indices": [
+      {
+        "health": "yellow",
+        "index": "techshop-logs-000001",
+        "pri": "1",
+        "rep": "1",
+        "docs.count": "41",
+        "pri.store.size": "52.6kb"
+      },
+      {
+        "health": "yellow",
+        "index": "techshop-logs-000002",
+        "pri": "1",
+        "rep": "1",
+        "docs.count": "13",
+        "pri.store.size": "43.6kb"
+      },
+      {
+        "health": "yellow",
+        "index": "techshop-logs-000003",
+        "pri": "1",
+        "rep": "1",
+        "docs.count": "13",
+        "pri.store.size": "61kb"
+      },
+      {
+        "health": "yellow",
+        "index": "techshop-logs-000004",
+        "pri": "1",
+        "rep": "1",
+        "docs.count": "1",
+        "pri.store.size": "8.2kb"
+      }
+    ]
+  },
+  "kibana": {
+    "data_view": "TechShop logs",
+    "visualization": "TechShop — уровни логов"
+  },
+  "metrics": {
+    "techshop:elasticsearch:available": 1.0,
+    "techshop:elasticsearch:disk_used_percent": 13.173,
+    "techshop:elasticsearch:heap_used_percent": 56.38
+  },
+  "rules_loaded": [
+    "ElasticsearchDiskUsedHigh",
+    "ElasticsearchDown",
+    "ElasticsearchHeapUsedHigh"
+  ],
+  "restart": {
+    "stopped_at": "2026-12-16T01:06:47.361Z",
+    "pending_at": "2026-12-16T01:06:48.367Z",
+    "firing_at": "2026-12-16T01:07:03.450Z",
+    "resolved_at": "2026-12-16T01:07:59.268Z",
+    "persisted_error_trace": "cfb744d98c084d03bd964848a5c744db",
+    "buffered_trace": "7fffdd7cf8ce44238ca5bab002854922",
+    "collector_restarted": true,
+    "new_trace_after_collector_restart": "474203684cc04fffa1536aa70cf311fe"
+  },
+  "finished_utc": "2026-12-16T01:08:02.489Z"
+}

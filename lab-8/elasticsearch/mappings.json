@@ -1,0 +1,22 @@
+{
+  "dynamic": "strict",
+  "properties": {
+    "timestamp": {"type": "date"},
+    "@timestamp": {"type": "date"},
+    "level": {"type": "keyword"},
+    "service": {"type": "keyword"},
+    "message": {"type": "text"},
+    "trace_id": {"type": "keyword"},
+    "source": {"type": "keyword"},
+    "endpoint": {"type": "keyword"},
+    "method": {"type": "keyword"},
+    "status_code": {"type": "integer"},
+    "duration_ms": {"type": "double"},
+    "order_id": {"type": "keyword"},
+    "worker_id": {"type": "keyword"},
+    "topic": {"type": "keyword"},
+    "partition": {"type": "integer"},
+    "offset": {"type": "long"},
+    "result": {"type": "keyword"}
+  }
+}

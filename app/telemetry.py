@@ -47,9 +47,10 @@ def configure(app):
         logger.addHandler(handler)
 
     endpoint = os.environ.get("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT")
-    if endpoint:
+    if endpoint or os.environ.get("TECHSHOP_LOG_TRACE_IDS") == "true":
         provider = TracerProvider(resource=Resource.create({"service.name": service_name}))
-        provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint=endpoint)))
+        if endpoint:
+            provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint=endpoint)))
         trace.set_tracer_provider(provider)
         FlaskInstrumentor().instrument_app(
             app,
