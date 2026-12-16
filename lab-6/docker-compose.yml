@@ -1,0 +1,170 @@
+name: techshop-lab6
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-runtime: &runtime
+  restart: unless-stopped
+  logging: *logging
+
+x-postgres: &postgres
+  <<: *runtime
+  image: postgres:17.12-bookworm
+  stop_grace_period: 30s
+  healthcheck:
+    test: ["CMD-SHELL", "PGPASSWORD=\"$${DB_MONITOR_PASSWORD}\" psql -X -Atq -h 127.0.0.1 -U techshop_monitor -d techshop -c 'SELECT 1' >/dev/null"]
+    interval: 5s
+    timeout: 3s
+    retries: 10
+    start_period: 10s
+
+x-db-exporter: &db-exporter
+  <<: *runtime
+  image: quay.io/prometheuscommunity/postgres-exporter:v0.18.1
+  command: ["--extend.query-path=/etc/postgres_exporter/queries.yml"]
+  volumes:
+    - ./prometheus/queries.yml:/etc/postgres_exporter/queries.yml:ro
+
+x-db-exporter-env: &db-exporter-env
+  DATA_SOURCE_USER: techshop_monitor
+  DATA_SOURCE_PASS: ${DB_MONITOR_PASSWORD:?Set DB_MONITOR_PASSWORD in lab-6/.env}
+
+services:
+  primary:
+    <<: *postgres
+    entrypoint: ["sh", "/etc/techshop/primary.sh"]
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_DB: techshop
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Set DB_ADMIN_PASSWORD in lab-6/.env}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD in lab-6/.env}
+      DB_READ_PASSWORD: ${DB_READ_PASSWORD:?Set DB_READ_PASSWORD in lab-6/.env}
+      DB_REPL_PASSWORD: ${DB_REPL_PASSWORD:?Set DB_REPL_PASSWORD in lab-6/.env}
+      DB_MONITOR_PASSWORD: ${DB_MONITOR_PASSWORD:?Set DB_MONITOR_PASSWORD in lab-6/.env}
+    volumes:
+      - primary-data:/var/lib/postgresql/data
+      - lab-control:/lab-control:ro
+      - ./postgres:/etc/techshop:ro
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/10-techshop.sql:ro
+
+  standby:
+    <<: *postgres
+    entrypoint: ["sh", "/etc/techshop/standby.sh"]
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      DB_REPL_PASSWORD: ${DB_REPL_PASSWORD:?Set DB_REPL_PASSWORD in lab-6/.env}
+      DB_MONITOR_PASSWORD: ${DB_MONITOR_PASSWORD:?Set DB_MONITOR_PASSWORD in lab-6/.env}
+    volumes:
+      - standby-data:/var/lib/postgresql/data
+      - lab-control:/lab-control
+      - ./postgres:/etc/techshop:ro
+    depends_on:
+      primary:
+        condition: service_healthy
+
+  kafka:
+    extends:
+      file: ../lab-4/docker-compose.yml
+      service: kafka
+
+  topic-init:
+    extends:
+      file: ../lab-4/docker-compose.yml
+      service: topic-init
+    image: techshop-lab6-worker:local
+    build: ../lab-4/worker
+    environment:
+      KAFKA_TOPIC_PARTITIONS: "3"
+
+  worker:
+    extends:
+      file: ../lab-4/docker-compose.yml
+      service: worker
+    image: techshop-lab6-worker:local
+    build: ../lab-4/worker
+    ports: !reset []
+
+  api:
+    <<: *runtime
+    build:
+      context: ../app
+      args:
+        WITH_KAFKA: "1"
+        WITH_POSTGRES: "1"
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      KAFKA_TOPIC: orders
+      TECHSHOP_DB_WRITE_HOST: primary
+      TECHSHOP_DB_READ_HOST: standby
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD in lab-6/.env}
+      DB_READ_PASSWORD: ${DB_READ_PASSWORD:?Set DB_READ_PASSWORD in lab-6/.env}
+    ports:
+      - "127.0.0.1:${TECHSHOP_PORT:-8096}:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/healthz', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      primary:
+        condition: service_healthy
+      standby:
+        condition: service_healthy
+      topic-init:
+        condition: service_completed_successfully
+
+  exporter-primary:
+    <<: *db-exporter
+    environment:
+      <<: *db-exporter-env
+      DATA_SOURCE_URI: primary:5432/techshop?sslmode=disable
+
+  exporter-standby:
+    <<: *db-exporter
+    environment:
+      <<: *db-exporter-env
+      DATA_SOURCE_URI: standby:5432/techshop?sslmode=disable
+
+  prometheus:
+    <<: *runtime
+    image: prom/prometheus:v3.13.7-busybox
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      - --storage.tsdb.retention.size=256MB
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9096}:9090"
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+
+  grafana:
+    <<: *runtime
+    image: grafana/grafana:13.1.12-slim
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in lab-6/.env}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3006}:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      prometheus:
+        condition: service_started
+
+volumes:
+  primary-data:
+  standby-data:
+  lab-control:
+  kafka-data:
+  prometheus-data:
+  grafana-data:

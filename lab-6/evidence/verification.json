@@ -1,0 +1,298 @@
+{
+  "baseline": {
+    "utc": "2026-12-16T00:05:55+00:00",
+    "catalog_products": 3,
+    "orders": [
+      {
+        "amount_eur": 138,
+        "kafka": {
+          "offset": 0,
+          "partition": 0,
+          "topic": "orders"
+        },
+        "order_id": "5ab3660a5f27",
+        "product_id": "pulse-75",
+        "product_name": "Pulse 75",
+        "quantity": 2,
+        "status": "created",
+        "worker_event": {
+          "event": "order_processed",
+          "offset": 0,
+          "order_id": "5ab3660a5f27",
+          "partition": 0,
+          "result": "success",
+          "time": "2026-12-16T00:05:56+00:00",
+          "topic": "orders",
+          "worker": "picker-1"
+        }
+      },
+      {
+        "amount_eur": 78,
+        "kafka": {
+          "offset": 0,
+          "partition": 1,
+          "topic": "orders"
+        },
+        "order_id": "83369dfaba3a",
+        "product_id": "glide-pro",
+        "product_name": "Glide Pro",
+        "quantity": 2,
+        "status": "created",
+        "worker_event": {
+          "event": "order_processed",
+          "offset": 0,
+          "order_id": "83369dfaba3a",
+          "partition": 1,
+          "result": "success",
+          "time": "2026-12-16T00:05:57+00:00",
+          "topic": "orders",
+          "worker": "picker-1"
+        }
+      }
+    ],
+    "sender": {
+      "application_name": "standby",
+      "state": "streaming",
+      "sync_state": "async",
+      "sent_lsn": "0/3043D08",
+      "write_lsn": "0/3043D08",
+      "flush_lsn": "0/3043D08",
+      "replay_lsn": "0/3043D08"
+    },
+    "receiver": {
+      "status": "streaming",
+      "sender_host": "primary",
+      "latest_end_lsn": "0/3043D08",
+      "last_msg_receipt_time": "2026-12-16T00:06:00.792042+00:00"
+    },
+    "standby_write_error": "ERROR:  cannot execute INSERT in a read-only transaction",
+    "role_privileges": {
+      "writer_insert": true,
+      "reader_insert": false,
+      "reader_select": true
+    },
+    "http_read_after_api_restart": 200,
+    "exporters_metrics": {
+      "primary": [
+        "pg_up 1",
+        "techshop_pg_client_connections{server=\"primary:5432\"} 1",
+        "techshop_pg_in_recovery{server=\"primary:5432\"} 0",
+        "techshop_pg_max_connections{server=\"primary:5432\"} 32",
+        "techshop_pg_streaming_connections{server=\"primary:5432\"} 1",
+        "techshop_pg_wal_lag_bytes{server=\"primary:5432\"} 0"
+      ],
+      "standby": [
+        "pg_up 1",
+        "techshop_pg_client_connections{server=\"standby:5432\"} 2",
+        "techshop_pg_in_recovery{server=\"standby:5432\"} 1",
+        "techshop_pg_max_connections{server=\"standby:5432\"} 32",
+        "techshop_pg_streaming_connections{server=\"standby:5432\"} 1",
+        "techshop_pg_wal_lag_bytes{server=\"standby:5432\"} 0"
+      ]
+    },
+    "promtool": "Checking /etc/prometheus/alerts.yml\n  SUCCESS: 3 rules found",
+    "worker_group": "order-pickers"
+  },
+  "lag": {
+    "batch_order_ids": [
+      "0fe4595e59fa",
+      "120066ba9ad0",
+      "1e0f5df31ede",
+      "256838a64695",
+      "2f1eae8fc0e0",
+      "422ac38853ab",
+      "69dae0df7486",
+      "9c87ffac1912",
+      "a9602c11dc2e",
+      "b953300d5167",
+      "e3a5b619808e",
+      "e52f7b6c9da3"
+    ],
+    "visible_while_paused": 0,
+    "visible_after_resume": 12,
+    "lag_sample": {
+      "receive_lsn": "0/3046EC0",
+      "replay_lsn": "0/3045D90",
+      "bytes": 4400
+    },
+    "prometheus_bytes": {
+      "standby": 4400,
+      "primary": 4400
+    },
+    "after_resume_bytes": 0,
+    "read_visible_after_resume_seconds_from_first_poll": 0.02,
+    "alert_states": [
+      "pending",
+      "firing",
+      "inactive"
+    ],
+    "existing_orders_before_batch": 16
+  },
+  "connections_alert": {
+    "client_connections": 20,
+    "max_connections": 32,
+    "states": [
+      "inactive",
+      "pending",
+      "firing",
+      "inactive"
+    ]
+  },
+  "kafka_interruption": {
+    "http_during_stop": 503,
+    "response": {
+      "error": "Заказ 2ed0a2f469cd сохранён. Kafka не подтвердила приём события.",
+      "order_id": "2ed0a2f469cd",
+      "persisted": true
+    },
+    "persisted_on_both_nodes": true,
+    "worker_received_failed_order": false,
+    "http_after_restart": 201
+  },
+  "failover": {
+    "existing_orders_before_and_after": 30,
+    "read_with_primary_down": 200,
+    "write_with_primary_down": 503,
+    "write_error": {
+      "error": "PostgreSQL (primary) не обработала запрос."
+    },
+    "write_after_promotion": 201,
+    "read_after_promotion": 200,
+    "order_after_promotion": {
+      "amount_eur": 69,
+      "kafka": {
+        "offset": 11,
+        "partition": 1,
+        "topic": "orders"
+      },
+      "order_id": "50095bd6bcfb",
+      "product_id": "pulse-75",
+      "product_name": "Pulse 75",
+      "quantity": 1,
+      "status": "created"
+    },
+    "seconds_from_stop_command_to_restored_write": 6.64,
+    "seconds_from_container_stopped_to_restored_write": 6.03,
+    "old_primary_fenced": true,
+    "old_primary_pg_up": 0,
+    "promoted_pg_up": 1,
+    "new_primary_in_recovery": false,
+    "alert_states": [
+      "pending",
+      "firing"
+    ]
+  },
+  "resources": {
+    "utc": "2026-12-16T00:12:37+00:00",
+    "running": [
+      {
+        "container": "techshop-lab6-api-1",
+        "cpu": "15.60%",
+        "memory": "69.35MiB / 11.65GiB"
+      },
+      {
+        "container": "techshop-lab6-exporter-primary-1",
+        "cpu": "0.59%",
+        "memory": "8.453MiB / 11.65GiB"
+      },
+      {
+        "container": "techshop-lab6-exporter-standby-1",
+        "cpu": "0.00%",
+        "memory": "7.633MiB / 11.65GiB"
+      },
+      {
+        "container": "techshop-lab6-grafana-1",
+        "cpu": "1.29%",
+        "memory": "542.4MiB / 11.65GiB"
+      },
+      {
+        "container": "techshop-lab6-kafka-1",
+        "cpu": "4.01%",
+        "memory": "323.4MiB / 11.65GiB"
+      },
+      {
+        "container": "techshop-lab6-prometheus-1",
+        "cpu": "0.86%",
+        "memory": "33.24MiB / 11.65GiB"
+      },
+      {
+        "container": "techshop-lab6-standby-1",
+        "cpu": "0.00%",
+        "memory": "24.2MiB / 11.65GiB"
+      },
+      {
+        "container": "techshop-lab6-worker-1",
+        "cpu": "0.18%",
+        "memory": "29.29MiB / 11.65GiB"
+      }
+    ],
+    "existing_stack_http": {
+      "lab2": 200,
+      "lab4": 200
+    },
+    "aggregate_memory_mib": 1037.97
+  },
+  "compatibility": [
+    {
+      "lab": 2,
+      "postgres_installed": false,
+      "routes": {
+        "/": 200,
+        "/healthz": 200,
+        "/readyz": 200,
+        "/api/v1/products": 200,
+        "/metrics": 200,
+        "/orders": 200
+      },
+      "order_created": true,
+      "order_read": true,
+      "simulated_error": 500
+    },
+    {
+      "lab": 4,
+      "postgres_installed": false,
+      "order_created": true,
+      "order_read": true,
+      "metrics_present": true,
+      "group": "order-pickers",
+      "event": {
+        "event": "order_processed",
+        "offset": 6,
+        "order_id": "e8ce2bc20584",
+        "partition": 0,
+        "result": "success",
+        "time": "2026-12-16T00:08:25+00:00",
+        "topic": "orders",
+        "worker": "picker-1"
+      }
+    }
+  ],
+  "post_failover_compose_health": {
+    "status": "ok"
+  },
+  "screenshots": {
+    "service": {
+      "file": "screenshots/service.jpg",
+      "order_id": "6d216e3f4dcc",
+      "visible_of_last": 1
+    },
+    "lag": {
+      "file": "screenshots/replication-lag.jpg",
+      "last_order_id": "1e0f5df31ede",
+      "visible_of_last": 0,
+      "batch_size": 12
+    },
+    "failover": {
+      "file": "screenshots/failover.jpg",
+      "ui_order_id": "ce42dce57637",
+      "read": "standby",
+      "write": "standby",
+      "visible_of_last": 1
+    },
+    "grafana": {
+      "file": "screenshots/grafana.jpg",
+      "dashboard_uid": "techshop-postgresql",
+      "time_range": "Last 15 minutes"
+    }
+  }
+}

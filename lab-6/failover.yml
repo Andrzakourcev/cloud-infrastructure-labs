@@ -1,0 +1,13 @@
+services:
+  primary:
+    profiles: [fenced]
+  standby:
+    depends_on: !reset {}
+  api:
+    environment:
+      TECHSHOP_DB_WRITE_HOST: standby
+    depends_on: !override
+      standby:
+        condition: service_healthy
+      topic-init:
+        condition: service_completed_successfully

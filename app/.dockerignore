@@ -1,8 +1,10 @@
 *
 !requirements.txt
 !requirements-kafka.txt
+!requirements-postgres.txt
 !app.py
 !order_events.py
+!postgres_store.py
 !telemetry.py
 !experiments.py
 !templates/

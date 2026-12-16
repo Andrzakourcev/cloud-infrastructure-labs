@@ -46,3 +46,8 @@ button:disabled { opacity: .6; cursor: wait; }
 .actions button:hover:not(:disabled) { background: #29473f; }
 .status { margin-top: .75rem; color: var(--muted); }
 .status[data-error="true"] { color: #ffb6b5; }
+.database-demo { margin-bottom: 0; scroll-margin-top: 1rem; }
+.database-hosts { display: flex; flex-wrap: wrap; column-gap: 1.15rem; }
+.database-hosts code { color: var(--mint); font-weight: 650; }
+#database-orders { list-style: none; margin: .55rem 0 0; padding: 0; }
+#database-orders li { padding: .3rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }

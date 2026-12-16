@@ -10,7 +10,7 @@
 <body>
   <header class="top">
     <strong class="brand">Tech<span>Shop</span></strong>
-    <nav aria-label="Разделы"><a href="#catalog">Каталог</a><a href="#experiments">Эксперименты</a></nav>
+    <nav aria-label="Разделы"><a href="#catalog">Каталог</a>{% if database is not none %}<a href="#database-demo">Заказы</a>{% endif %}<a href="#experiments">Эксперименты</a></nav>
   </header>
   <main>
     <section class="intro">
@@ -49,6 +49,22 @@
       </div>
       <p id="order-status" class="status" role="status" hidden></p>
     </section>
+    {% if database is not none %}
+    <section id="database-demo" class="experiments database-demo" aria-labelledby="database-title">
+      <h2 id="database-title">Заказы</h2>
+      <p class="database-hosts">Запись · <code>{{ database.write_host }}</code> <span>Чтение · <code>{{ database.read_host }}</code></span></p>
+      <div class="actions">
+        {% if products %}
+        <button type="button" data-product="{{ products[0].id }}">Создать запись</button>
+        <button type="button" id="order-batch" data-batch-product="{{ products[0].id }}">Налить нагрузку</button>
+        {% endif %}
+        <button type="button" id="order-refresh">Обновить список</button>
+      </div>
+      <p id="database-write-status" class="status" role="status" hidden></p>
+      <p id="database-read-status" class="status" role="status">Загружаем заказы…</p>
+      <ul id="database-orders"></ul>
+    </section>
+    {% endif %}
     <section id="experiments" class="experiments" aria-labelledby="experiment-title">
       <h2 id="experiment-title">Эксперименты с API</h2>
       <p>Каждая кнопка запускает серию запросов к TechShop на 36 секунд. Дождитесь завершения серии перед следующим запуском.</p>
