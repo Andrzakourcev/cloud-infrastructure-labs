@@ -1,0 +1,23 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ConnectToOrdersCluster",
+      "Effect": "Allow",
+      "Action": "kafka-cluster:Connect",
+      "Resource": "arn:aws:kafka:eu-central-1:<ACCOUNT_ID>:cluster/<CLUSTER_NAME>/<CLUSTER_UUID>"
+    },
+    {
+      "Sid": "ReadOrders",
+      "Effect": "Allow",
+      "Action": ["kafka-cluster:DescribeTopic", "kafka-cluster:ReadData"],
+      "Resource": "arn:aws:kafka:eu-central-1:<ACCOUNT_ID>:topic/<CLUSTER_NAME>/<CLUSTER_UUID>/orders"
+    },
+    {
+      "Sid": "CommitPickerOffsets",
+      "Effect": "Allow",
+      "Action": ["kafka-cluster:DescribeGroup", "kafka-cluster:AlterGroup"],
+      "Resource": "arn:aws:kafka:eu-central-1:<ACCOUNT_ID>:group/<CLUSTER_NAME>/<CLUSTER_UUID>/order-pickers"
+    }
+  ]
+}

@@ -18,6 +18,7 @@
 - [Лабораторная № 4. Обработка заказов через Kafka](lab-4/README.md)
 - [Лабораторная № 5. Хранение данных TechShop](lab-5/README.md)
 - [Лабораторная № 6. PostgreSQL и репликация TechShop](lab-6/README.md)
+- [Лабораторная № 7. Безопасность TechShop](lab-7/README.md)
 - [Лабораторная № 8. Централизованное логирование TechShop](lab-8/README.md)
 
 ## План работ

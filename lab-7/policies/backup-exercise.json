@@ -1,0 +1,20 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:GetObject"],
+      "Resource": "arn:aws:s3:::my-backup-bucket/lab-7/restore-check.json",
+      "Condition": {
+        "StringEquals": {"aws:SourceVpce": "<S3_VPC_ENDPOINT_ID>"},
+        "IpAddress": {"aws:VpcSourceIp": "10.0.0.0/24"},
+        "Bool": {"aws:SecureTransport": "true"}
+      }
+    },
+    {
+      "Effect": "Deny",
+      "Action": ["s3:DeleteObject", "s3:DeleteObjectVersion"],
+      "Resource": "arn:aws:s3:::my-backup-bucket/lab-7/restore-check.json"
+    }
+  ]
+}
