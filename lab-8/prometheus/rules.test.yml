@@ -1,0 +1,57 @@
+rule_files:
+  - rules.yml
+
+evaluation_interval: 5s
+
+tests:
+  - name: Elasticsearch stopped responding while the exporter still responds
+    interval: 5s
+    input_series:
+      - series: 'up{job="elasticsearch",instance="exporter:9114"}'
+        values: "1x8"
+      - series: 'elasticsearch_cluster_health_status{job="elasticsearch",instance="exporter:9114",cluster="lab",color="yellow"}'
+        values: "1 stale _ _ _ _ 1x2"
+    alert_rule_test:
+      - eval_time: 15s
+        alertname: ElasticsearchDown
+        exp_alerts: []
+      - eval_time: 20s
+        alertname: ElasticsearchDown
+        exp_alerts:
+          - exp_labels: {severity: critical, job: elasticsearch, instance: "exporter:9114"}
+            exp_annotations:
+              summary: Prometheus не получает состояние Elasticsearch.
+      - eval_time: 30s
+        alertname: ElasticsearchDown
+        exp_alerts: []
+
+  - name: Disk and heap stay above the thresholds for five minutes
+    interval: 5s
+    input_series:
+      - series: 'elasticsearch_filesystem_data_available_bytes{job="elasticsearch",name="node-1"}'
+        values: "14x61"
+      - series: 'elasticsearch_filesystem_data_size_bytes{job="elasticsearch",name="node-1"}'
+        values: "100x61"
+      - series: 'elasticsearch_jvm_memory_used_bytes{job="elasticsearch",name="node-1",area="heap"}'
+        values: "76x61"
+      - series: 'elasticsearch_jvm_memory_max_bytes{job="elasticsearch",name="node-1",area="heap"}'
+        values: "100x61"
+    alert_rule_test:
+      - eval_time: 4m55s
+        alertname: ElasticsearchDiskUsedHigh
+        exp_alerts: []
+      - eval_time: 4m55s
+        alertname: ElasticsearchHeapUsedHigh
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: ElasticsearchDiskUsedHigh
+        exp_alerts:
+          - exp_labels: {severity: warning, job: elasticsearch, name: node-1}
+            exp_annotations:
+              summary: Занято больше 85% диска с индексами.
+      - eval_time: 5m
+        alertname: ElasticsearchHeapUsedHigh
+        exp_alerts:
+          - exp_labels: {severity: warning, job: elasticsearch, name: node-1, area: heap}
+            exp_annotations:
+              summary: Занято больше 75% JVM heap.

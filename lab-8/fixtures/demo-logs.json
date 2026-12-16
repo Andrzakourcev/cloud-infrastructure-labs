@@ -1,0 +1,212 @@
+[
+  {
+    "timestamp": "2026-01-01T10:01:00Z",
+    "level": "INFO",
+    "service": "techshop-frontend",
+    "message": "Catalog page opened for accessories",
+    "trace_id": "00000000000000000000000000000001"
+  },
+  {
+    "timestamp": "2026-01-01T10:01:01Z",
+    "level": "INFO",
+    "service": "techshop-api",
+    "message": "Catalog returned keyboard products",
+    "trace_id": "00000000000000000000000000000001"
+  },
+  {
+    "timestamp": "2026-01-01T10:01:02Z",
+    "level": "INFO",
+    "service": "techshop-postgresql",
+    "message": "Catalog query completed",
+    "trace_id": "00000000000000000000000000000001"
+  },
+  {
+    "timestamp": "2026-01-01T10:02:00Z",
+    "level": "INFO",
+    "service": "techshop-frontend",
+    "message": "Checkout submitted for headset",
+    "trace_id": "00000000000000000000000000000002"
+  },
+  {
+    "timestamp": "2026-01-01T10:02:01Z",
+    "level": "INFO",
+    "service": "techshop-api",
+    "message": "Order published to Kafka topic orders",
+    "trace_id": "00000000000000000000000000000002"
+  },
+  {
+    "timestamp": "2026-01-01T10:02:02Z",
+    "level": "INFO",
+    "service": "order-worker",
+    "message": "Order prepared for shipment",
+    "trace_id": "00000000000000000000000000000002"
+  },
+  {
+    "timestamp": "2026-01-01T10:03:00Z",
+    "level": "WARN",
+    "service": "techshop-frontend",
+    "message": "Checkout retry offered after order error",
+    "trace_id": "00000000000000000000000000000003"
+  },
+  {
+    "timestamp": "2026-01-01T10:03:01Z",
+    "level": "ERROR",
+    "service": "techshop-api",
+    "message": "Order submission failed: Kafka delivery timed out",
+    "trace_id": "00000000000000000000000000000003"
+  },
+  {
+    "timestamp": "2026-01-01T10:03:02Z",
+    "level": "WARN",
+    "service": "order-worker",
+    "message": "Order queue retry scheduled",
+    "trace_id": "00000000000000000000000000000003"
+  },
+  {
+    "timestamp": "2026-01-01T10:04:00Z",
+    "level": "INFO",
+    "service": "techshop-frontend",
+    "message": "Mouse product page opened",
+    "trace_id": "00000000000000000000000000000004"
+  },
+  {
+    "timestamp": "2026-01-01T10:04:01Z",
+    "level": "WARN",
+    "service": "techshop-api",
+    "message": "Catalog response time above target",
+    "trace_id": "00000000000000000000000000000004"
+  },
+  {
+    "timestamp": "2026-01-01T10:04:02Z",
+    "level": "WARN",
+    "service": "techshop-postgresql",
+    "message": "Catalog query exceeded configured duration",
+    "trace_id": "00000000000000000000000000000004"
+  },
+  {
+    "timestamp": "2026-01-01T10:05:00Z",
+    "level": "INFO",
+    "service": "techshop-frontend",
+    "message": "Keyboard added to cart",
+    "trace_id": "00000000000000000000000000000005"
+  },
+  {
+    "timestamp": "2026-01-01T10:05:01Z",
+    "level": "INFO",
+    "service": "techshop-api",
+    "message": "Order validation completed",
+    "trace_id": "00000000000000000000000000000005"
+  },
+  {
+    "timestamp": "2026-01-01T10:05:02Z",
+    "level": "INFO",
+    "service": "techshop-postgresql",
+    "message": "Order insert committed",
+    "trace_id": "00000000000000000000000000000005"
+  },
+  {
+    "timestamp": "2026-01-01T10:06:00Z",
+    "level": "INFO",
+    "service": "techshop-api",
+    "message": "Order published with payment confirmed",
+    "trace_id": "00000000000000000000000000000006"
+  },
+  {
+    "timestamp": "2026-01-01T10:06:01Z",
+    "level": "ERROR",
+    "service": "order-worker",
+    "message": "Order packaging failed: label service unavailable",
+    "trace_id": "00000000000000000000000000000006"
+  },
+  {
+    "timestamp": "2026-01-01T10:06:02Z",
+    "level": "INFO",
+    "service": "order-worker",
+    "message": "Order packaging resumed",
+    "trace_id": "00000000000000000000000000000006"
+  },
+  {
+    "timestamp": "2026-01-01T10:07:00Z",
+    "level": "WARN",
+    "service": "techshop-frontend",
+    "message": "Catalog temporarily unavailable",
+    "trace_id": "00000000000000000000000000000007"
+  },
+  {
+    "timestamp": "2026-01-01T10:07:01Z",
+    "level": "ERROR",
+    "service": "techshop-api",
+    "message": "Catalog request failed on database timeout",
+    "trace_id": "00000000000000000000000000000007"
+  },
+  {
+    "timestamp": "2026-01-01T10:07:02Z",
+    "level": "ERROR",
+    "service": "techshop-postgresql",
+    "message": "Connection to standby timed out",
+    "trace_id": "00000000000000000000000000000007"
+  },
+  {
+    "timestamp": "2026-01-01T10:08:00Z",
+    "level": "INFO",
+    "service": "techshop-frontend",
+    "message": "Delivery options requested for mouse",
+    "trace_id": "00000000000000000000000000000008"
+  },
+  {
+    "timestamp": "2026-01-01T10:08:01Z",
+    "level": "WARN",
+    "service": "techshop-api",
+    "message": "Order quantity exceeded available stock",
+    "trace_id": "00000000000000000000000000000008"
+  },
+  {
+    "timestamp": "2026-01-01T10:08:02Z",
+    "level": "INFO",
+    "service": "techshop-postgresql",
+    "message": "Inventory lookup completed",
+    "trace_id": "00000000000000000000000000000008"
+  },
+  {
+    "timestamp": "2026-01-01T10:09:00Z",
+    "level": "INFO",
+    "service": "techshop-frontend",
+    "message": "Order tracking page opened",
+    "trace_id": "00000000000000000000000000000009"
+  },
+  {
+    "timestamp": "2026-01-01T10:09:01Z",
+    "level": "INFO",
+    "service": "techshop-api",
+    "message": "Order status returned from storage",
+    "trace_id": "00000000000000000000000000000009"
+  },
+  {
+    "timestamp": "2026-01-01T10:09:02Z",
+    "level": "INFO",
+    "service": "order-worker",
+    "message": "Packing status published",
+    "trace_id": "00000000000000000000000000000009"
+  },
+  {
+    "timestamp": "2026-01-01T10:10:00Z",
+    "level": "WARN",
+    "service": "techshop-postgresql",
+    "message": "Inventory transaction waited for a lock",
+    "trace_id": "0000000000000000000000000000000a"
+  },
+  {
+    "timestamp": "2026-01-01T10:10:01Z",
+    "level": "ERROR",
+    "service": "techshop-api",
+    "message": "Order could not be committed after retry",
+    "trace_id": "0000000000000000000000000000000a"
+  },
+  {
+    "timestamp": "2026-01-01T10:10:02Z",
+    "level": "WARN",
+    "service": "techshop-frontend",
+    "message": "Order confirmation was delayed",
+    "trace_id": "0000000000000000000000000000000a"
+  }
+]

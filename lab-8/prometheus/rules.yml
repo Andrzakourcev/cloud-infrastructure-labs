@@ -1,0 +1,35 @@
+groups:
+  - name: techshop-elasticsearch
+    rules:
+      - record: techshop:elasticsearch:available
+        expr: max by (job, instance) (elasticsearch_cluster_health_status) or (up{job="elasticsearch"} * 0)
+
+      - record: techshop:elasticsearch:disk_used_percent
+        expr: 100 * (1 - elasticsearch_filesystem_data_available_bytes / elasticsearch_filesystem_data_size_bytes)
+
+      - record: techshop:elasticsearch:heap_used_percent
+        expr: 100 * elasticsearch_jvm_memory_used_bytes{area="heap"} / elasticsearch_jvm_memory_max_bytes{area="heap"}
+
+      - alert: ElasticsearchDown
+        expr: techshop:elasticsearch:available == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: Prometheus не получает состояние Elasticsearch.
+
+      - alert: ElasticsearchDiskUsedHigh
+        expr: techshop:elasticsearch:disk_used_percent > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Занято больше 85% диска с индексами.
+
+      - alert: ElasticsearchHeapUsedHigh
+        expr: techshop:elasticsearch:heap_used_percent > 75
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Занято больше 75% JVM heap.
