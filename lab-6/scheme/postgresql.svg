@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1046" height="650" viewBox="0 0 1046 650" role="img" aria-labelledby="title description">
+  <title id="title">Репликация PostgreSQL на учебном стенде TechShop</title>
+  <desc id="description">API пишет заказы в primary и читает со standby. Primary передаёт WAL на standby. API публикует событие в Kafka, Worker обрабатывает его. Prometheus собирает метрики двух экземпляров postgres_exporter и отдаёт их Grafana.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L8 4 0 8Z" fill="#41556b"/>
+    </marker>
+    <marker id="wal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L8 4 0 8Z" fill="#246d59"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, sans-serif; fill: #152b43; }
+    .title { font-size: 30px; font-weight: 720; }
+    .name { font-size: 19px; font-weight: 700; }
+    .caption { font-size: 14px; fill: #435d74; }
+    .label { font-size: 13px; font-weight: 600; fill: #41556b; }
+    .node { stroke-width: 1.5; }
+    .application { fill: #eef4ff; stroke: #8ca9d0; }
+    .database { fill: #e6f5ee; stroke: #8bbba9; }
+    .monitor { fill: #f0eef9; stroke: #afa5d3; }
+    .edge { stroke: #41556b; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+    .wal { stroke: #246d59; stroke-width: 2.5; fill: none; marker-end: url(#wal); }
+  </style>
+  <rect x="1" y="1" width="1044" height="648" rx="20" fill="#f8fafd" stroke="#cfdaea"/>
+  <text class="title" x="48" y="57">TechShop · PostgreSQL и репликация</text>
+  <text class="caption" x="50" y="85">Docker Compose на VPS · исходное состояние до переключения</text>
+
+  <rect x="54" y="112" width="220" height="60" rx="12" class="node application"/>
+  <text x="164" y="139" text-anchor="middle" class="name">Браузер</text>
+  <text x="164" y="159" text-anchor="middle" class="caption">Каталог и список заказов</text>
+
+  <rect x="54" y="224" width="220" height="90" rx="12" class="node application"/>
+  <text x="164" y="260" text-anchor="middle" class="name">TechShop API</text>
+  <text x="164" y="285" text-anchor="middle" class="caption">Flask · порт VPS 8096</text>
+  <rect x="358" y="224" width="235" height="90" rx="12" class="node database"/>
+  <text x="475" y="260" text-anchor="middle" class="name">PostgreSQL primary</text>
+  <text x="475" y="285" text-anchor="middle" class="caption">Запись · отдельный том</text>
+  <rect x="757" y="224" width="235" height="90" rx="12" class="node database"/>
+  <text x="874" y="260" text-anchor="middle" class="name">PostgreSQL standby</text>
+  <text x="874" y="285" text-anchor="middle" class="caption">Чтение · отдельный том</text>
+
+  <rect x="54" y="399" width="220" height="72" rx="12" class="node application"/>
+  <text x="164" y="431" text-anchor="middle" class="name">Kafka</text>
+  <text x="164" y="453" text-anchor="middle" class="caption">Топик orders</text>
+  <rect x="54" y="533" width="220" height="72" rx="12" class="node application"/>
+  <text x="164" y="565" text-anchor="middle" class="name">Worker</text>
+  <text x="164" y="587" text-anchor="middle" class="caption">Группа order-pickers</text>
+
+  <rect x="358" y="399" width="235" height="72" rx="12" class="node monitor"/>
+  <text x="475" y="431" text-anchor="middle" class="name">PostgreSQL Exporter</text>
+  <text x="475" y="453" text-anchor="middle" class="caption">Метрики primary</text>
+  <rect x="757" y="399" width="235" height="72" rx="12" class="node monitor"/>
+  <text x="874" y="431" text-anchor="middle" class="name">PostgreSQL Exporter</text>
+  <text x="874" y="453" text-anchor="middle" class="caption">Метрики standby</text>
+  <rect x="358" y="533" width="235" height="72" rx="12" class="node monitor"/>
+  <text x="475" y="565" text-anchor="middle" class="name">Prometheus</text>
+  <text x="475" y="587" text-anchor="middle" class="caption">Метрики и алерты · 9096</text>
+  <rect x="757" y="533" width="235" height="72" rx="12" class="node monitor"/>
+  <text x="874" y="565" text-anchor="middle" class="name">Grafana</text>
+  <text x="874" y="587" text-anchor="middle" class="caption">Дашборд · 3006</text>
+
+  <path class="edge" d="M164 172V224"/>
+  <text class="label" x="178" y="202">SSH-туннель</text>
+  <path class="edge" d="M274 282H358"/>
+  <text class="label" x="316" y="273" text-anchor="middle">INSERT</text>
+  <path class="edge" d="M274 241H316V189H874V224"/>
+  <text class="label" x="590" y="180" text-anchor="middle">SELECT каталога и заказов</text>
+  <path class="wal" d="M593 269H757"/>
+  <text class="label" x="675" y="258" text-anchor="middle">Асинхронный WAL</text>
+  <path class="edge" d="M164 314V399"/>
+  <text class="label" x="178" y="351">order.created</text>
+  <text class="caption" x="178" y="370">после COMMIT</text>
+  <path class="edge" d="M164 471V533"/>
+  <text class="label" x="178" y="507">Сборка заказа</text>
+  <path class="edge" d="M475 399V314"/>
+  <path class="edge" d="M874 399V314"/>
+  <text class="label" x="488" y="360">pg_monitor</text>
+  <text class="label" x="887" y="360">pg_monitor</text>
+  <path class="edge" d="M475 533V471"/>
+  <path class="edge" d="M593 550H638V501H874V471"/>
+  <text class="label" x="489" y="507">/metrics</text>
+  <text class="label" x="752" y="491">/metrics</text>
+  <path class="edge" d="M757 578H593"/>
+  <text class="label" x="675" y="567" text-anchor="middle">PromQL</text>
+</svg>
