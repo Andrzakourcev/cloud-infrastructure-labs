@@ -21,6 +21,12 @@
       "Effect": "Allow",
       "Action": ["kafka-cluster:DescribeTopic", "kafka-cluster:WriteData"],
       "Resource": "arn:aws:kafka:eu-central-1:<ACCOUNT_ID>:topic/<CLUSTER_NAME>/<CLUSTER_UUID>/orders"
+    },
+    {
+      "Sid": "UseAssignedProducerTransactionalId",
+      "Effect": "Allow",
+      "Action": ["kafka-cluster:DescribeTransactionalId", "kafka-cluster:AlterTransactionalId"],
+      "Resource": "arn:aws:kafka:eu-central-1:<ACCOUNT_ID>:transactional-id/<CLUSTER_NAME>/<CLUSTER_UUID>/<PRODUCER_TRANSACTIONAL_ID>"
     }
   ]
 }
