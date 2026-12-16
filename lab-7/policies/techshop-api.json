@@ -1,0 +1,26 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadDatabaseCredentials",
+      "Effect": "Allow",
+      "Action": "secretsmanager:GetSecretValue",
+      "Resource": [
+        "arn:aws:secretsmanager:eu-central-1:<ACCOUNT_ID>:secret:techshop/prod/db-app-<APP_SECRET_SUFFIX>",
+        "arn:aws:secretsmanager:eu-central-1:<ACCOUNT_ID>:secret:techshop/prod/db-reader-<READER_SECRET_SUFFIX>"
+      ]
+    },
+    {
+      "Sid": "ConnectAndUseIdempotentProducer",
+      "Effect": "Allow",
+      "Action": ["kafka-cluster:Connect", "kafka-cluster:WriteDataIdempotently"],
+      "Resource": "arn:aws:kafka:eu-central-1:<ACCOUNT_ID>:cluster/<CLUSTER_NAME>/<CLUSTER_UUID>"
+    },
+    {
+      "Sid": "PublishOrders",
+      "Effect": "Allow",
+      "Action": ["kafka-cluster:DescribeTopic", "kafka-cluster:WriteData"],
+      "Resource": "arn:aws:kafka:eu-central-1:<ACCOUNT_ID>:topic/<CLUSTER_NAME>/<CLUSTER_UUID>/orders"
+    }
+  ]
+}
