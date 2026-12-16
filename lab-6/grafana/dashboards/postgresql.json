@@ -1,0 +1,217 @@
+{
+  "uid": "techshop-postgresql",
+  "title": "TechShop · PostgreSQL",
+  "tags": [
+    "techshop",
+    "postgresql"
+  ],
+  "editable": false,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Доступность базы",
+      "description": "1 — PostgreSQL отвечает. 0 — экспортер не смог подключиться.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "techshop-lab6-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 14,
+            "drawStyle": "line",
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "pg_up{job=\"postgres\"}",
+          "legendFormat": "{{node}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Отставание WAL",
+      "description": "На primary — от актуальной позиции WAL до применения на реплике. На standby — от получения до применения.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "techshop-lab6-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 14,
+            "drawStyle": "line",
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "techshop_pg_wal_lag_bytes{job=\"postgres\"}",
+          "legendFormat": "{{node}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Подключения к PostgreSQL",
+      "description": "Занятые клиентские подключения и настроенный предел по каждому узлу.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "techshop-lab6-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 14,
+            "drawStyle": "line",
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "techshop_pg_client_connections{job=\"postgres\"}",
+          "legendFormat": "{{node}} · занято"
+        },
+        {
+          "refId": "B",
+          "expr": "techshop_pg_max_connections{job=\"postgres\"}",
+          "legendFormat": "{{node}} · предел"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Режим узла и WAL-поток",
+      "description": "Recovery 1 означает standby. Streaming показывает число узлов в активной связи репликации.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "techshop-lab6-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 14,
+            "drawStyle": "line",
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "techshop_pg_in_recovery{job=\"postgres\"}",
+          "legendFormat": "{{node}} · recovery"
+        },
+        {
+          "refId": "B",
+          "expr": "techshop_pg_streaming_connections{job=\"postgres\"}",
+          "legendFormat": "{{node}} · streaming"
+        }
+      ]
+    }
+  ]
+}

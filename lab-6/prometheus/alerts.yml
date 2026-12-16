@@ -1,0 +1,24 @@
+groups:
+  - name: techshop-postgresql
+    rules:
+      - alert: PostgreSQLDown
+        expr: pg_up{job="postgres"} == 0 or up{job="postgres"} == 0
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Нет доступных метрик PostgreSQL на {{ $labels.node }}'
+      - alert: PostgreSQLReplicationLag
+        expr: techshop_pg_wal_lag_bytes{job="postgres"} > 1024
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Отставание WAL на {{ $labels.node }} превышает 1 КиБ'
+      - alert: PostgreSQLHighConnections
+        expr: techshop_pg_client_connections{job="postgres"} / techshop_pg_max_connections{job="postgres"} > 0.5
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: 'На {{ $labels.node }} занято больше половины подключений'
