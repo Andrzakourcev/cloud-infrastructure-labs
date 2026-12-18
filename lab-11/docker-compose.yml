@@ -1,0 +1,307 @@
+name: techshop-lab11
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "5m"
+    max-file: "2"
+
+x-runtime: &runtime
+  restart: unless-stopped
+  logging: *logging
+
+x-postgres: &postgres
+  <<: *runtime
+  image: postgres:17.12-bookworm
+  entrypoint: ["sh", "/dr/postgres/start.sh"]
+  init: true
+  stop_grace_period: 12s
+  mem_limit: 320m
+  healthcheck:
+    test: ["CMD-SHELL", 'PGPASSWORD="$$DB_MONITOR_PASSWORD" psql -X -Atq -h 127.0.0.1 -U techshop_monitor -d techshop -c "SELECT 1" >/dev/null']
+    interval: 3s
+    timeout: 2s
+    retries: 12
+    start_period: 8s
+
+x-pg-auth: &pg-auth
+  DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Run sh scripts/setup-env.sh}
+  DB_READ_PASSWORD: ${DB_READ_PASSWORD:?}
+  DB_REPL_PASSWORD: ${DB_REPL_PASSWORD:?}
+  DB_MONITOR_PASSWORD: ${DB_MONITOR_PASSWORD:?}
+
+x-app-image: &app-image
+  image: techshop-lab11-api:local
+  build:
+    context: ../app
+    args:
+      WITH_KAFKA: "1"
+      WITH_POSTGRES: "1"
+
+x-app: &app
+  <<: [*runtime, *app-image]
+  command: ["gunicorn", "--bind=0.0.0.0:8080", "--workers=1", "--threads=8", "web:app"]
+  volumes:
+    - ./scripts:/dr:ro
+    - ./container-data:/state:ro
+  mem_limit: 192m
+  healthcheck:
+    test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/healthz', timeout=2).close()"]
+    interval: 5s
+    timeout: 3s
+    retries: 8
+
+x-app-auth: &app-auth
+  PYTHONPATH: /app:/dr
+  KAFKA_TOPIC: orders
+  DB_APP_PASSWORD: ${DB_APP_PASSWORD:?}
+  DB_READ_PASSWORD: ${DB_READ_PASSWORD:?}
+
+x-kafka-settings: &kafka-settings
+  KAFKA_HEAP_OPTS: "-Xms128m -Xmx256m"
+  KAFKA_LOG_RETENTION_CHECK_INTERVAL_MS: "10000"
+
+services:
+  edge:
+    <<: *runtime
+    image: haproxy:3.2.14-alpine
+    mem_limit: 80m
+    ports:
+      - "127.0.0.1:8111:8111"
+      - "127.0.0.1:8112:8404"
+    volumes:
+      - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    networks: [zone-a, zone-b, region-dr, monitoring]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8404/metrics"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+
+  app-a:
+    <<: *app
+    labels: {techshop.zone: primary-az-a}
+    networks: [zone-a, replication, primary-events]
+    environment:
+      <<: *app-auth
+      NODE: app-a
+      REGION: primary
+      ZONE: primary-az-a
+      TECHSHOP_DB_WRITE_HOST: db-a,db-b
+      TECHSHOP_DB_READ_HOST: db-a,db-b
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+
+  app-b:
+    <<: *app
+    labels: {techshop.zone: primary-az-b}
+    networks: [zone-b, replication, primary-events]
+    environment:
+      <<: *app-auth
+      NODE: app-b
+      REGION: primary
+      ZONE: primary-az-b
+      TECHSHOP_DB_WRITE_HOST: db-b,db-a
+      TECHSHOP_DB_READ_HOST: db-b,db-a
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+
+  app-dr:
+    <<: *app
+    labels: {techshop.zone: dr-az-a}
+    networks: [region-dr, replication, dr-events]
+    environment:
+      <<: *app-auth
+      NODE: app-dr
+      REGION: dr
+      ZONE: dr-az-a
+      TECHSHOP_DB_WRITE_HOST: db-dr
+      TECHSHOP_DB_READ_HOST: db-dr
+      KAFKA_BOOTSTRAP_SERVERS: kafka-dr:29092
+
+  db-a:
+    <<: *postgres
+    labels: {techshop.zone: primary-az-a}
+    networks: [replication]
+    environment:
+      <<: *pg-auth
+      NODE: db-a
+      POSTGRES_DB: techshop
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?}
+      POSTGRES_INITDB_ARGS: --data-checksums
+    volumes:
+      - db-a-data:/var/lib/postgresql/data
+      - ./postgres:/dr/postgres:ro
+      - ./container-data:/state:ro
+      - ../lab-6/postgres/init.sql:/docker-entrypoint-initdb.d/10-techshop.sql:ro
+      - ./postgres/20-sync.sql:/docker-entrypoint-initdb.d/20-sync.sql:ro
+      - ./postgres/30-readiness.sql:/docker-entrypoint-initdb.d/30-readiness.sql:ro
+
+  db-b:
+    <<: *postgres
+    labels: {techshop.zone: primary-az-b}
+    networks: [replication]
+    environment:
+      NODE: db-b
+      DB_MONITOR_PASSWORD: ${DB_MONITOR_PASSWORD:?}
+      DB_REPL_PASSWORD: ${DB_REPL_PASSWORD:?}
+    volumes:
+      - db-b-data:/var/lib/postgresql/data
+      - ./postgres:/dr/postgres:ro
+      - ./container-data:/state:ro
+
+  db-dr:
+    <<: *postgres
+    labels: {techshop.zone: dr-az-a}
+    networks: [replication]
+    environment:
+      NODE: db-dr
+      DB_MONITOR_PASSWORD: ${DB_MONITOR_PASSWORD:?}
+      DB_REPL_PASSWORD: ${DB_REPL_PASSWORD:?}
+    volumes:
+      - db-dr-data:/var/lib/postgresql/data
+      - ./postgres:/dr/postgres:ro
+      - ./container-data:/state:ro
+
+  kafka:
+    extends: {file: ../lab-4/docker-compose.yml, service: kafka}
+    labels: {techshop.zone: primary-az-c}
+    environment:
+      <<: *kafka-settings
+    volumes:
+      - primary-kafka:/var/lib/kafka/data
+    networks: [primary-events]
+    mem_limit: 620m
+
+  kafka-dr:
+    extends: {file: ../lab-4/docker-compose.yml, service: kafka}
+    labels: {techshop.zone: dr-az-a}
+    environment:
+      <<: *kafka-settings
+      CLUSTER_ID: ZjBhYmE1ZTA1NjIyNDVmMg
+      KAFKA_ADVERTISED_LISTENERS: BROKER://kafka-dr:29092
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-dr:29093
+    volumes:
+      - dr-kafka:/var/lib/kafka/data
+    networks: [dr-events]
+    mem_limit: 620m
+
+  topic-init:
+    extends: {file: ../lab-4/docker-compose.yml, service: topic-init}
+    image: techshop-lab11-worker:local
+    build: ../lab-4/worker
+    environment: {KAFKA_TOPIC: orders, KAFKA_TOPIC_PARTITIONS: "3"}
+    networks: [primary-events]
+
+  topic-init-dr:
+    extends: {file: ../lab-4/docker-compose.yml, service: topic-init}
+    image: techshop-lab11-worker:local
+    build: ../lab-4/worker
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka-dr:29092
+      KAFKA_TOPIC: orders
+      KAFKA_TOPIC_PARTITIONS: "3"
+    depends_on: !override
+      kafka-dr: {condition: service_healthy}
+    networks: [dr-events]
+
+  worker:
+    extends: {file: ../lab-4/docker-compose.yml, service: worker}
+    image: techshop-lab11-worker:local
+    build: ../lab-4/worker
+    labels: {techshop.zone: primary-az-c}
+    logging: *logging
+    environment: {WORKER_NAME: picker-primary, KAFKA_TOPIC: orders}
+    networks: [primary-events]
+    ports: !reset []
+    mem_limit: 128m
+
+  worker-dr:
+    extends: {file: ../lab-4/docker-compose.yml, service: worker}
+    image: techshop-lab11-worker:local
+    build: ../lab-4/worker
+    labels: {techshop.zone: dr-az-a}
+    logging: *logging
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka-dr:29092
+      KAFKA_TOPIC: orders
+      WORKER_NAME: picker-dr
+    depends_on: !override
+      topic-init-dr: {condition: service_completed_successfully}
+    networks: [dr-events]
+    ports: !reset []
+    mem_limit: 128m
+
+  backup:
+    <<: *runtime
+    image: postgres:17.12-bookworm
+    init: true
+    entrypoint: ["sh", "/dr/backup.sh"]
+    command: ["schedule"]
+    environment: {DB_READ_PASSWORD: "${DB_READ_PASSWORD:?}"}
+    volumes:
+      - ./scripts:/dr:ro
+      - ./container-data:/state:ro
+      - backups:/backups
+    networks: [replication]
+    mem_limit: 96m
+
+  restore:
+    image: postgres:17.12-bookworm
+    profiles: [tools]
+    logging: *logging
+    init: true
+    entrypoint: ["sh", "/dr/restore-test.sh"]
+    network_mode: none
+    tmpfs:
+      - /var/lib/postgresql/data:size=201326592
+    volumes:
+      - ./scripts:/dr:ro
+      - backups:/backups:ro
+    mem_limit: 320m
+
+  status:
+    <<: [*runtime, *app-image]
+    entrypoint: ["python", "/dr/status.py"]
+    ports:
+      - "127.0.0.1:8113:8082"
+    environment:
+      DB_MONITOR_PASSWORD: ${DB_MONITOR_PASSWORD:?}
+    volumes:
+      - ./scripts:/dr:ro
+      - ./container-data:/state:ro
+      - backups:/backups:ro
+    networks: [replication, monitoring]
+    mem_limit: 128m
+
+  prometheus:
+    <<: *runtime
+    image: prom/prometheus:v3.13.7-busybox
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      - --storage.tsdb.retention.size=128MB
+    volumes:
+      - ./monitoring:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    networks: [monitoring]
+    ports:
+      - "127.0.0.1:9111:9090"
+    mem_limit: 160m
+
+networks:
+  zone-a:
+  zone-b:
+  region-dr:
+  replication:
+  primary-events:
+  dr-events:
+  monitoring:
+
+volumes:
+  db-a-data:
+  db-b-data:
+  db-dr-data:
+  primary-kafka:
+  dr-kafka:
+  backups:
+  prometheus-data:
