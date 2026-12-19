@@ -292,7 +292,8 @@ def summarise(rows, t0, t1, t2, t3):
 
 def assert_data(lab, node, rows, before, earlier=()):
     confirmed = {r["order_id"]: r["finished"] for r in rows
-                 if r["service"] == "orders" and r["code"] == 201 and r["order_id"] and r["finished"] <= before}
+                 if r["service"] == "orders" and r["code"] == 201 and r["region"] == "primary"
+                 and r["order_id"] and r["finished"] <= before}
     confirmed.update({entry["id"]: entry["confirmed"] for entry in earlier})
     require(all(re.fullmatch(r"[a-f0-9]{12}", key) for key in confirmed), "Неожиданный ID заказа")
     listing = ",".join(f"'{key}'" for key in sorted(confirmed))
@@ -339,7 +340,7 @@ def zone_failure(lab, initial):
         t3 = max(time(), capture_cutover(probes, promoted_at, "api", chosen_b))
         t2 = min(row["finished"] for row in probes.rows
                  if row["sent"] >= promoted_at and row["service"] == "api" and row["code"] == 200 and chosen_b(row))
-        lost = assert_data(lab, "db-b", probes.rows, t0, initial)
+        lost = assert_data(lab, "db-b", probes.rows, promoted_at, initial)
         lab.sole_writer("db-b")
     rows = probes.stop()
     result = summarise(rows, t0, t1, t2, t3)
@@ -382,7 +383,7 @@ def region_failure(lab, initial):
         t3 = max(time(), capture_cutover(probes, t0, "api", lambda row: row["region"] == "dr"))
         t2 = min(r["finished"] for r in probes.rows
                  if r["sent"] >= t0 and r["service"] == "api" and r["code"] == 200 and r["region"] == "dr")
-        lost = assert_data(lab, "db-dr", probes.rows, t0, initial)
+        lost = assert_data(lab, "db-dr", probes.rows, promoted_at, initial)
         lab.sole_writer("db-dr")
     rows = probes.stop()
     result = summarise(rows, t0, t1, t2, t3)
@@ -417,7 +418,7 @@ def order_after_switch(region):
 def write_csv(path, rows):
     fields = ("sent", "finished", "service", "method", "code", "duration_ms", "instance", "region", "az", "order_id")
     with path.open("w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         writer.writerows({**row, "sent": iso(row["sent"]), "finished": iso(row["finished"])} for row in rows)
 
