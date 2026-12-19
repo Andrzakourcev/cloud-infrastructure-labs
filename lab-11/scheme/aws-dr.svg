@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1030" height="650" viewBox="0 0 1030 650" role="img" aria-labelledby="title desc">
+  <title id="title">TechShop. Целевая архитектура в двух регионах AWS</title>
+  <desc id="desc">CloudFront использует Route 53 для выбора региональных ALB. У Франкфурта три зоны, основной RDS Multi-AZ и основной MSK. В Ирландии работают витрина, тёплый API, асинхронная реплика PostgreSQL со своим синхронным standby и резервный MSK. Репликацию данных сопровождают отдельные резервные копии и управление одним пишущим регионом.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth"><path d="M0 0L7 3.5L0 7Z" fill="#225ba4"/></marker>
+    <marker id="data" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth"><path d="M0 0L7 3.5L0 7Z" fill="#1d755c"/></marker>
+  </defs>
+  <rect width="1030" height="650" fill="#fff"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="28" y="43" font-size="29" font-weight="700" fill="#172337">TechShop · восстановление в AWS</text>
+    <rect x="254" y="66" width="522" height="68" rx="11" fill="#eaf1fe" stroke="#9bb6db"/>
+    <g fill="#f3f7fc" stroke="#9db0cc" stroke-width="1.5">
+      <rect x="29" y="173" width="438" height="349" rx="13"/>
+      <rect x="563" y="173" width="438" height="349" rx="13"/>
+    </g>
+    <g fill="#eaf2fe" stroke="#a0b7d4">
+      <rect x="63" y="245" width="370" height="54" rx="8"/>
+      <rect x="597" y="245" width="370" height="54" rx="8"/>
+      <rect x="63" y="316" width="370" height="44" rx="8"/>
+      <rect x="597" y="316" width="370" height="44" rx="8"/>
+    </g>
+    <g fill="#e5f4ec" stroke="#9ebeb1">
+      <rect x="63" y="374" width="370" height="60" rx="8"/>
+      <rect x="597" y="374" width="370" height="60" rx="8"/>
+      <rect x="63" y="449" width="370" height="44" rx="8"/>
+      <rect x="597" y="449" width="370" height="44" rx="8"/>
+      <rect x="51" y="551" width="535" height="71" rx="10"/>
+    </g>
+    <rect x="614" y="551" width="365" height="71" rx="10" fill="#f1ebfa" stroke="#bca9d8"/>
+    <g fill="none" stroke="#225ba4" stroke-width="2.1" marker-end="url(#arrow)">
+      <path d="M356 134V153H251V173"/>
+      <path d="M676 134V153H780V173"/>
+      <path d="M248 300v16"/>
+      <path d="M782 300v16"/>
+      <path d="M248 360v14"/>
+      <path d="M782 360v14"/>
+      <path d="M63 338H48V471H63"/>
+      <path d="M967 338H982V471H967"/>
+    </g>
+    <g fill="none" stroke="#1d755c" stroke-width="2.1" marker-end="url(#data)">
+      <path d="M433 404H597"/>
+      <path d="M433 471H597" stroke-dasharray="6 4"/>
+    </g>
+    <g text-anchor="middle" fill="#172337" font-size="16">
+      <text x="515" y="93" font-weight="700">Браузер → CloudFront → Route 53</text>
+      <text x="515" y="115">Витрина по задержке · API с DNS failover</text>
+      <text x="248" y="202" font-size="19" font-weight="700">Frankfurt · eu-central-1</text>
+      <text x="248" y="224">VPC 10.72.0.0/16 · AZ A / B / C</text>
+      <text x="782" y="202" font-size="19" font-weight="700">Ireland · eu-west-1</text>
+      <text x="782" y="224">VPC 10.73.0.0/16 · AZ A / B / C</text>
+      <text x="248" y="269" font-weight="700">ALB · WAF на CloudFront</text>
+      <text x="248" y="289">IGW в VPC · NAT в каждой AZ</text>
+      <text x="782" y="269" font-weight="700">ALB · WAF на CloudFront</text>
+      <text x="782" y="289">IGW в VPC · NAT в каждой AZ</text>
+      <text x="248" y="343">Витрина · API · Worker по зонам</text>
+      <text x="782" y="343">Витрина · тёплый API · резерв Worker</text>
+      <text x="248" y="399" font-weight="700">RDS PostgreSQL · writer</text>
+      <text x="248" y="421">Синхронный standby в другой AZ</text>
+      <text x="782" y="399" font-weight="700">RDS PostgreSQL · read replica</text>
+      <text x="782" y="421">Multi-AZ · повышение после блокировки записи</text>
+      <text x="248" y="477">MSK · 3 брокера · RF 3</text>
+      <text x="782" y="477">Резервный MSK · 3 брокера · RF 3</text>
+      <text x="319" y="578" font-weight="700">Версии S3 и независимые резервные копии</text>
+      <text x="319" y="604">Репликация объектов и конфигураций · PITR</text>
+      <text x="797" y="578" font-weight="700">Контроль региона записи</text>
+      <text x="797" y="604">Аренда записи · health checks ALB</text>
+    </g>
+    <g text-anchor="middle" fill="#19634b" font-size="13">
+      <text x="515" y="392">WAL async</text>
+      <text x="515" y="459">MSK Replicator</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,292 @@
+{
+  "started_utc": "2026-12-19T07:22:43.645+00:00",
+  "replication": {
+    "roles": {
+      "db-a": {
+        "orders": [
+          "1959e819a3e1",
+          "472979a3661a",
+          "ae31aa98ebf1"
+        ],
+        "in_recovery": false
+      },
+      "db-b": {
+        "orders": [
+          "1959e819a3e1",
+          "472979a3661a",
+          "ae31aa98ebf1"
+        ],
+        "in_recovery": true
+      },
+      "db-dr": {
+        "orders": [
+          "1959e819a3e1",
+          "472979a3661a",
+          "ae31aa98ebf1"
+        ],
+        "in_recovery": true
+      }
+    },
+    "matching_order_fields": [
+      "order_id",
+      "product_id",
+      "quantity",
+      "amount_eur"
+    ],
+    "replay_bytes_to_sample_lsn": {
+      "db-b": 0,
+      "db-dr": 0
+    },
+    "primary_lsn": "0/2B007290",
+    "streaming": [
+      {
+        "application_name": "db-b",
+        "state": "streaming",
+        "sync_state": "sync",
+        "sent_lsn": "0/2B0072C8",
+        "write_lsn": "0/2B0072C8",
+        "flush_lsn": "0/2B0072C8",
+        "replay_lsn": "0/2B0072C8",
+        "replay_bytes": 0,
+        "replay_seconds": null
+      },
+      {
+        "application_name": "db-dr",
+        "state": "streaming",
+        "sync_state": "async",
+        "sent_lsn": "0/2B0072C8",
+        "write_lsn": "0/2B0072C8",
+        "flush_lsn": "0/2B0072C8",
+        "replay_lsn": "0/2B0072C8",
+        "replay_bytes": 0,
+        "replay_seconds": null
+      }
+    ]
+  },
+  "initial_worker": {
+    "event": "order_processed",
+    "offset": 24,
+    "order_id": "472979a3661a",
+    "partition": 0,
+    "result": "success",
+    "time": "2026-12-19T07:22:45+00:00",
+    "topic": "orders",
+    "worker": "picker-primary"
+  },
+  "backup_restore": {
+    "file": "techshop-20261219T072249Z.dump",
+    "bytes": 6080,
+    "backup_seconds": 0.681,
+    "restore_seconds": 1.86,
+    "rows": 68,
+    "products": 3,
+    "verified_ids": [
+      "ae31aa98ebf1",
+      "1959e819a3e1",
+      "472979a3661a"
+    ]
+  },
+  "frontend": {
+    "t0": "2026-12-19T07:22:55.782+00:00",
+    "t1": "2026-12-19T07:22:57.726+00:00",
+    "t2": "2026-12-19T07:22:55.842+00:00",
+    "t3": "2026-12-19T07:22:57.820+00:00",
+    "rto_seconds": 2.037,
+    "window_seconds": 2.137,
+    "requests": {
+      "frontend": {
+        "success": 5,
+        "failed": 0,
+        "success_percent": 100.0,
+        "failure_span_observed_seconds": null,
+        "p50_ms": 52.57
+      },
+      "api": {
+        "success": 5,
+        "failed": 0,
+        "success_percent": 100.0,
+        "failure_span_observed_seconds": null,
+        "p50_ms": 107.83
+      },
+      "orders": {
+        "success": 2,
+        "failed": 0,
+        "success_percent": 100.0,
+        "failure_span_observed_seconds": null,
+        "p50_ms": 158.5
+      }
+    }
+  },
+  "zone": {
+    "t0": "2026-12-19T07:23:01.157+00:00",
+    "t1": "2026-12-19T07:23:03.595+00:00",
+    "t2": "2026-12-19T07:23:09.064+00:00",
+    "t3": "2026-12-19T07:23:10.649+00:00",
+    "rto_seconds": 9.491,
+    "window_seconds": 11.952,
+    "requests": {
+      "frontend": {
+        "success": 24,
+        "failed": 0,
+        "success_percent": 100.0,
+        "failure_span_observed_seconds": null,
+        "p50_ms": 56.17
+      },
+      "api": {
+        "success": 10,
+        "failed": 14,
+        "success_percent": 41.67,
+        "failure_span_observed_seconds": 7.096,
+        "p50_ms": 108.09
+      },
+      "orders": {
+        "success": 3,
+        "failed": 3,
+        "success_percent": 50.0,
+        "failure_span_observed_seconds": 6.168,
+        "p50_ms": 163.09
+      }
+    },
+    "data": {
+      "checked_count": 4,
+      "lost": [],
+      "lost_count": 0,
+      "last_confirmed": "db247a6fb1bc",
+      "last_present": "db247a6fb1bc",
+      "observed_loss_window_seconds": 0
+    },
+    "promoted_at": "2026-12-19T07:23:08.150+00:00",
+    "writer_after": "db-b",
+    "continued_on": "app-b",
+    "verified_order": "aa31dcb753c3",
+    "worker": "picker-primary",
+    "stopped": [
+      "app-a",
+      "db-a"
+    ]
+  },
+  "region": {
+    "t0": "2026-12-19T07:24:14.129+00:00",
+    "t1": "2026-12-19T07:24:19.152+00:00",
+    "t2": "2026-12-19T07:24:33.532+00:00",
+    "t3": "2026-12-19T07:24:34.599+00:00",
+    "rto_seconds": 20.47,
+    "window_seconds": 22.44,
+    "requests": {
+      "frontend": {
+        "success": 44,
+        "failed": 1,
+        "success_percent": 97.78,
+        "failure_span_observed_seconds": 0.867,
+        "p50_ms": 31.06
+      },
+      "api": {
+        "success": 9,
+        "failed": 36,
+        "success_percent": 20.0,
+        "failure_span_observed_seconds": 18.4,
+        "p50_ms": 85.79
+      },
+      "orders": {
+        "success": 3,
+        "failed": 9,
+        "success_percent": 25.0,
+        "failure_span_observed_seconds": 18.107,
+        "p50_ms": 109.15
+      }
+    },
+    "data": {
+      "checked_count": 5,
+      "lost": [],
+      "lost_count": 0,
+      "last_confirmed": "83da89c1205e",
+      "last_present": "83da89c1205e",
+      "observed_loss_window_seconds": 0
+    },
+    "frontend_stable_seconds": 4.844,
+    "alert_firing_at": "2026-12-19T07:24:28.340+00:00",
+    "promoted_at": "2026-12-19T07:24:32.062+00:00",
+    "writer_after": "db-dr",
+    "verified_order": "b799e843b2cb",
+    "worker": "picker-dr",
+    "stopped": [
+      "app-a",
+      "app-b",
+      "db-a",
+      "db-b",
+      "kafka",
+      "worker"
+    ],
+    "dr_order_present_after_failback": true
+  },
+  "sync_standby_failure": {
+    "started_at": "2026-12-19T07:25:49.314+00:00",
+    "blocked_at": "2026-12-19T07:25:50.491+00:00",
+    "order_blocked_http": 503,
+    "degraded_order": "dfb41dfb9bc8",
+    "verified_at": "2026-12-19T07:25:57.297+00:00"
+  },
+  "final": {
+    "checked_utc": "2026-12-19T07:26:05+00:00",
+    "writer": "db-a",
+    "http": {
+      "frontend": {
+        "ready": true,
+        "instance": "app-b",
+        "region": "primary"
+      },
+      "api": {
+        "ready": true,
+        "instance": "app-b",
+        "region": "primary"
+      }
+    },
+    "postgres": [
+      {
+        "recovery": false,
+        "wal_lsn": "0/3A0032F8",
+        "node": "db-a",
+        "available": true,
+        "replication": [
+          {
+            "replica": "db-b",
+            "state": "streaming",
+            "sync_state": "sync",
+            "sent_lsn": "0/3A0032F8",
+            "replay_lsn": "0/3A0032F8",
+            "replay_bytes": 0,
+            "replay_seconds": 0.002605
+          },
+          {
+            "replica": "db-dr",
+            "state": "streaming",
+            "sync_state": "async",
+            "sent_lsn": "0/3A0032F8",
+            "replay_lsn": "0/3A0032F8",
+            "replay_bytes": 0,
+            "replay_seconds": 0.003635
+          }
+        ],
+        "synchronous_standby_names": "FIRST 1 (\"db-b\")"
+      },
+      {
+        "recovery": true,
+        "wal_lsn": "0/3A0032F8",
+        "node": "db-b",
+        "available": true
+      },
+      {
+        "recovery": true,
+        "wal_lsn": "0/3A0032F8",
+        "node": "db-dr",
+        "available": true
+      }
+    ],
+    "backup": {
+      "timestamp": 1797665016,
+      "file": "techshop-20261219T072336Z.dump",
+      "bytes": 6199
+    }
+  },
+  "finished_utc": "2026-12-19T07:26:05.783+00:00"
+}
