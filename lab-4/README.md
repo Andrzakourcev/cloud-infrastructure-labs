@@ -126,6 +126,10 @@ Kafka Exporter отдаёт lag по группе и партициям, а пр
 | Очередь при остановке и повторное чтение | [Lag 12](screenshots/kafka-consumer-lag.jpg) · [Выбор `EARLIEST`](screenshots/kafka-reset-earliest.jpg) · [Lag 38 после сброса](screenshots/kafka-reset-result.jpg) |
 | Истечение retention и мониторинг | [Offsets после удаления и возврата обычного retention](screenshots/kafka-retention.jpg) · [Дашборд Grafana](screenshots/grafana-kafka.jpg) |
 
+## Вывод
+
+Мы остановили оба сборщика TechShop и увидели, что Kafka продолжала принимать события заказов. Когда мы запустили сборщиков снова, они обработали все 12 накопившихся заказов. С одной партицией заказы обрабатывал только один сборщик, а с тремя работали оба.
+
 ## Чек-лист
 
 - [x] Переиспользовали TechShop и добавили отдельный Worker с Dockerfile.
