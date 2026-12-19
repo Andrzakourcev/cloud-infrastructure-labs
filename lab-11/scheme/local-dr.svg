@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1030" height="625" viewBox="0 0 1030 625" role="img" aria-labelledby="title desc">
+  <title id="title">TechShop. Стенд восстановления на одном VPS</title>
+  <desc id="desc">HAProxy отправляет запросы в app-a и app-b основного логического региона, а при их отказе в app-dr. База db-a пересылает WAL синхронно в db-b и асинхронно в db-dr. У каждого региона свой Kafka и Worker. Отдельный контейнер делает резервные копии работающего primary. Prometheus собирает метрики HAProxy, приложения и PostgreSQL. Все контейнеры находятся на одном VPS.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth"><path d="M0 0L7 3.5L0 7Z" fill="#225ba4"/></marker>
+    <marker id="replica" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth"><path d="M0 0L7 3.5L0 7Z" fill="#1d755c"/></marker>
+  </defs>
+  <rect width="1030" height="625" fill="#fff"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="28" y="42" font-size="29" font-weight="700" fill="#172337">TechShop · стенд на одном VPS</text>
+    <rect x="28" y="61" width="974" height="534" rx="18" fill="#f3f6fa" stroke="#a9b9cf"/>
+    <text x="48" y="93" font-size="17" font-weight="700" fill="#425774">Docker Compose · techshop-lab11 · один Docker Engine</text>
+
+    <g fill="#eaf2fe" stroke="#a0b7d4" stroke-width="1.5">
+      <rect x="384" y="115" width="262" height="65" rx="10"/>
+      <rect x="55" y="224" width="601" height="261" rx="12" fill="#edf5ff"/>
+      <rect x="708" y="224" width="267" height="261" rx="12" fill="#edf5ff"/>
+      <rect x="87" y="276" width="219" height="48" rx="8"/>
+      <rect x="402" y="276" width="219" height="48" rx="8"/>
+      <rect x="731" y="276" width="221" height="48" rx="8"/>
+    </g>
+    <g fill="#e6f4ec" stroke="#9ebeb1" stroke-width="1.5">
+      <rect x="87" y="367" width="219" height="49" rx="8"/>
+      <rect x="402" y="367" width="219" height="49" rx="8"/>
+      <rect x="731" y="367" width="221" height="49" rx="8"/>
+      <rect x="299" y="513" width="204" height="55" rx="8"/>
+    </g>
+    <rect x="548" y="513" width="227" height="55" rx="8" fill="#f1ebfa" stroke="#bca9d8"/>
+    <g fill="none" stroke="#225ba4" stroke-width="2.1" marker-end="url(#arrow)">
+      <path d="M433 180V207H196V276"/>
+      <path d="M512 180V276"/>
+      <path d="M598 180V207H840V276" stroke-dasharray="6 4"/>
+      <path d="M196 324V367"/>
+      <path d="M511 324V367"/>
+      <path d="M840 324V367"/>
+    </g>
+    <g fill="none" stroke="#1d755c" stroke-width="2.1" marker-end="url(#replica)">
+      <path d="M306 390H402"/>
+      <path d="M196 416V429H840V416" stroke-dasharray="6 4"/>
+    </g>
+
+    <g font-size="16" fill="#172337" text-anchor="middle">
+      <text x="515" y="141" font-weight="700">HAProxy · 127.0.0.1:8111</text>
+      <text x="515" y="163">Готовность и переключение</text>
+      <text x="342" y="251" font-weight="700">Основной логический регион</text>
+      <text x="841" y="251" font-weight="700">Резервный логический регион</text>
+      <text x="196" y="305">Зона A · app-a</text>
+      <text x="511" y="305">Зона B · app-b</text>
+      <text x="841" y="305">Зона A · app-dr</text>
+      <text x="196" y="397">db-a · primary</text>
+      <text x="511" y="397">db-b · sync standby</text>
+      <text x="841" y="397">db-dr · async replica</text>
+      <text x="342" y="465">Зона C · отдельный Kafka и Worker</text>
+      <text x="841" y="465">Kafka DR и Worker DR</text>
+      <text x="401" y="536" font-weight="700">Дампы и проверка</text>
+      <text x="401" y="557">Отдельный том бэкапов</text>
+      <text x="661" y="536" font-weight="700">Status и Prometheus</text>
+      <text x="661" y="557">HTTP, WAL и возраст копии</text>
+    </g>
+    <g fill="#146048" font-size="13" text-anchor="middle">
+      <text x="354" y="380">sync WAL</text>
+      <text x="511" y="446">async WAL</text>
+    </g>
+  </g>
+</svg>

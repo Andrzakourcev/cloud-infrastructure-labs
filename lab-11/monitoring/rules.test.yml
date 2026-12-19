@@ -1,0 +1,42 @@
+rule_files:
+  - rules.yml
+
+evaluation_interval: 3s
+
+tests:
+  - interval: 3s
+    input_series:
+      - series: 'techshop_dr_http_ready{service="api"}'
+        values: "1 0 0 0 1"
+      - series: 'techshop_dr_replication_lag_seconds{replica="db-dr"}'
+        values: "61x14"
+      - series: 'techshop_dr_backup_timestamp_seconds'
+        values: "-730x14"
+    alert_rule_test:
+      - eval_time: 6s
+        alertname: CriticalServiceUnavailable
+        exp_alerts: []
+      - eval_time: 9s
+        alertname: CriticalServiceUnavailable
+        exp_alerts:
+          - exp_labels: {service: api, severity: critical}
+            exp_annotations:
+              summary: Витрина или API не готовы обслуживать запросы.
+      - eval_time: 12s
+        alertname: CriticalServiceUnavailable
+        exp_alerts: []
+      - eval_time: 27s
+        alertname: PostgreSQLReplicationLag
+        exp_alerts: []
+      - eval_time: 30s
+        alertname: PostgreSQLReplicationLag
+        exp_alerts:
+          - exp_labels: {replica: db-dr, severity: warning}
+            exp_annotations:
+              summary: Реплика PostgreSQL отстаёт или не получает WAL.
+      - eval_time: 30s
+        alertname: BackupTooOld
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: Успешная резервная копия старше двенадцати минут.

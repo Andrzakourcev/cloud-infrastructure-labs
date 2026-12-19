@@ -1,0 +1,24 @@
+groups:
+  - name: techshop-dr
+    rules:
+      - alert: CriticalServiceUnavailable
+        expr: techshop_dr_http_ready == 0 or up{job="dr"} == 0
+        for: 6s
+        labels:
+          severity: critical
+        annotations:
+          summary: Витрина или API не готовы обслуживать запросы.
+      - alert: PostgreSQLReplicationLag
+        expr: (techshop_dr_replication_lag_seconds > 60) or (techshop_dr_replica_streaming == 0)
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: Реплика PostgreSQL отстаёт или не получает WAL.
+      - alert: BackupTooOld
+        expr: (time() - techshop_dr_backup_timestamp_seconds > 720) or absent(techshop_dr_backup_timestamp_seconds)
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: Успешная резервная копия старше двенадцати минут.
